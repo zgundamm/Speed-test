@@ -227,7 +227,7 @@ th{color:var(--muted);font-weight:700}
     </section>
   </div>
 
-  <p class="foot">Hank Motion Lab・SPEED・RTMPose／RTMDet © OpenMMLab（Apache-2.0）・ONNX Runtime Web（MIT）・SPEED 2026.12.31 橫向相機版（FLY10／505／Shuffle）<br>
+  <p class="foot">Hank Motion Lab・SPEED・RTMPose／RTMDet © OpenMMLab（Apache-2.0）・ONNX Runtime Web（MIT）・SPEED 2026.12.31 相機畫面修復版（FLY10／505／Shuffle）<br>
     <span class="qr-row">
       <span class="line-qr-wrap">
         <span class="line-qr" data-line-qr role="img" aria-label="LINE 官方 @oos1684u QR Code"></span>
@@ -241,7 +241,7 @@ th{color:var(--muted);font-weight:700}
 </div>
 
 <div id="liveOverlay" aria-label="即時相機量測">
-  <video id="liveVideo" playsinline muted></video>
+  <video id="liveVideo" autoplay playsinline muted></video>
   <canvas id="liveCanvas"></canvas>
   <div class="hud" id="hudPos"></div>
   <div class="hud" id="hudStat"></div>
@@ -1180,6 +1180,75 @@ function unlockLandscape(){
       document.exitFullscreen().catch(function(){});
   }catch(e){}
 }
+/* 相機畫面播放：只把串流接上 srcObject 不會自己播（沒 autoplay／play() 就是全黑），
+   進全螢幕、鎖橫向、轉向也可能讓預覽被暫停，所以每次都要明確 play() 並在事件後重播。 */
+function ensureVideoPlaying(){
+  var v=$("liveVideo");if(!v||!live.stream)return;
+  v.muted=true;v.setAttribute("playsinline","");
+  if(!v.paused&&v.readyState>=2)return;
+  var p;
+  try{p=v.play();}catch(e){p=null;}
+  if(p&&p.catch)p.catch(function(){
+    ["loadedmetadata","canplay"].forEach(function(ev){
+      v.addEventListener(ev,function once(){
+        v.removeEventListener(ev,once);
+        if(live.running){var q;try{q=v.play();}catch(e){}if(q&&q.catch)q.catch(function(){});}
+      });
+    });
+  });
+}
+document.addEventListener("fullscreenchange",function(){
+  updateOrientationUI();setTimeout(ensureVideoPlaying,80);
+});
+window.addEventListener("orientationchange",function(){setTimeout(ensureVideoPlaying,150);});
+document.addEventListener("visibilitychange",function(){
+  if(!document.hidden)setTimeout(ensureVideoPlaying,80);
+});
+function attachStream(stream,isFallback){
+  if(live.stream&&live.stream!==stream)
+    live.stream.getTracks().forEach(function(t){t.stop();});
+  live.stream=stream;live.running=true;live.gen++;
+  if(!isFallback){
+    live.phase="idle";live.samples=[];live.events={};live.spokenReady=false;
+    resetTracking();
+  }
+  var v=$("liveVideo");
+  v.srcObject=stream;
+  ensureVideoPlaying();
+  updateLineBtn();updateStartBtn();updateOrientationUI();
+  hudFlash(linesConfirmed?"標線已鎖定，按「開始量測」":"先拖曳黃線對齊地上標記，再按「確認標線」",4200);
+  countCamFps(live.gen);
+  liveLoop(live.gen);
+  watchBlackScreen(live.gen,isFallback);
+}
+/* 黑畫面看門狗：串流接上後若沒進畫面（無解析度／暫停／時間不走），
+   先自動降規格重開一次（部分手機 1080p60 給黑串流），仍黑就把診斷數字秀在畫面上好回報。 */
+function watchBlackScreen(gen,isFallback){
+  var v=$("liveVideo"),t0=v.currentTime||0;
+  setTimeout(function(){
+    if(!live.running||gen!==live.gen)return;
+    var advancing=(v.currentTime||0)>t0+0.2;
+    if(v.videoWidth&&!v.paused&&advancing)return;
+    ensureVideoPlaying();
+    setTimeout(function(){
+      if(!live.running||gen!==live.gen)return;
+      if(v.videoWidth&&!v.paused&&(v.currentTime||0)>t0+0.2)return;
+      if(!isFallback){
+        hudFlash("相機畫面未進來，降規格重開中…",0);
+        navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},
+          width:{ideal:1280},height:{ideal:720}},audio:false})
+        .then(function(stream){if(live.running)attachStream(stream,true);})
+        .catch(function(){blackScreenDiag();});
+      }else blackScreenDiag();
+    },1200);
+  },2500);
+}
+function blackScreenDiag(){
+  var v=$("liveVideo"),track=live.stream&&live.stream.getVideoTracks()[0];
+  hudFlash("相機畫面仍未進來（readyState "+v.readyState+"・"+(v.videoWidth||0)+"×"+(v.videoHeight||0)
+    +"・"+(v.paused?"已暫停":"播放中")+"・軌道 "+(track?track.readyState+(track.muted?"／muted":""):"無")
+    +"）。請截圖回報，或按「結束」後重新開啟相機。",0);
+}
 function startCamera(){
   if(live.running)return;
   if(!sessions){
@@ -1192,23 +1261,16 @@ function startCamera(){
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
     showLiveNotice("此瀏覽器不支援相機，請用手機 Chrome／Safari 開啟。");return;
   }
-  /* 先進全螢幕鎖橫向（需在點擊當下），再開相機；直向時提示轉向、擋標線與開始 */
+  /* 先進全螢幕鎖橫向（需在點擊當下），再開相機；直向時提示轉向、擋標線與開始。
+     串流接上後由 attachStream 明確 play()，全螢幕／轉向完成後也會再重播，避免全黑。 */
   $("liveOverlay").classList.add("on");
   updateOrientationUI();
   lockLandscape();
   hudFlash("相機開啟中…請將手機橫放",0);
   navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},
     width:{ideal:1920},height:{ideal:1080},aspectRatio:{ideal:16/9},frameRate:{ideal:60}},audio:false})
-  .then(function(stream){
-    live.stream=stream;live.running=true;live.gen++;
-    live.phase="idle";live.samples=[];live.events={};live.spokenReady=false;
-    resetTracking();
-    var v=$("liveVideo");v.srcObject=stream;
-    updateLineBtn();updateStartBtn();updateOrientationUI();
-    hudFlash(linesConfirmed?"標線已鎖定，按「開始量測」":"先拖曳黃線對齊地上標記，再按「確認標線」",4200);
-    countCamFps(live.gen);
-    liveLoop(live.gen);
-  }).catch(function(err){
+  .then(function(stream){attachStream(stream,false);})
+  .catch(function(err){
     $("liveOverlay").classList.remove("on");
     unlockLandscape();
     showLiveNotice("相機開啟失敗："+errText(err)+"（請允許相機權限，並確認使用 HTTPS 連結）");
