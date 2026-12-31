@@ -1,0 +1,1909 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Hank Motion Lab｜速度敏捷 SPEED</title>
+<link rel="manifest" href="assets/manifest.webmanifest">
+<meta name="theme-color" content="#7c3aed">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SPEED">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+<link rel="apple-touch-icon" sizes="192x192" href="assets/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:#f0e9fc;--card:#fbfaff;--ink:#2e1a47;--muted:#6d5a8f;--line:#d9cbf5;--accent:#7c3aed;--accent2:#5b21b6;--chip:#e7defa;--warn:#b45309;--warnbg:#fdf3e0;--bad:#b3261e;--ok:#177245;--shadow:0 2px 10px rgba(91,33,182,.10)}
+@media(prefers-color-scheme:dark){:root{--bg:#170f2b;--card:#221640;--ink:#f0eafd;--muted:#b7a6d9;--line:#3d2a66;--accent:#a78bfa;--accent2:#c4b5fd;--chip:#2e1e52;--warnbg:#3a2a10;--shadow:0 2px 10px rgba(0,0,0,.4)}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:"Noto Sans TC",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.55;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+.wrap{max-width:880px;margin:0 auto;padding:14px 14px 60px;position:relative;z-index:1}
+.brand{display:flex;align-items:center;gap:9px;margin:2px 0 6px;color:var(--accent2);font-weight:900;font-size:1.02rem;letter-spacing:.04em}
+.brand-module{display:inline-block;background:var(--accent);color:#fff;border-radius:99px;padding:2px 11px;font-size:.78rem;letter-spacing:.14em}
+.brand-logo{display:block;width:54px;height:54px;border-radius:50%;overflow:hidden;background:#0a1628;flex:none}
+.brand-logo svg{width:100%;height:100%;display:block}
+/* 浮水印放前面：蓋在內容上方（z-index 高於 .wrap 的 1），低透明＋pointer-events:none 不擋操作；仍低於全螢幕相機 #liveOverlay 的 60，量測畫面不被蓋。 */
+.page-watermark{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(80vmin,600px);height:min(80vmin,600px);border-radius:50%;overflow:hidden;opacity:.08;pointer-events:none;z-index:40}
+.page-watermark svg{width:100%;height:100%;display:block}
+@media(prefers-color-scheme:dark){.page-watermark{opacity:.1}}
+h1{font-size:1.35rem;margin:4px 0 2px;font-weight:900}
+.sub{color:var(--muted);font-size:.88rem;margin:0 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 14px;box-shadow:var(--shadow)}
+.card h2{font-size:1.02rem;margin:0 0 10px}
+.card h2 .step{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font-size:.82rem;margin-right:8px;vertical-align:-4px}
+.tabs{display:flex;gap:8px;margin:0 0 14px}
+.tabs button{flex:1;padding:12px 4px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700;cursor:pointer;min-height:48px}
+.tabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+@media(max-width:560px){.grid{grid-template-columns:1fr}}
+.item{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:12px;font:inherit;cursor:pointer;text-align:left;min-height:64px}
+.item b{display:block;font-size:1rem}.item span{color:var(--muted);font-size:.8rem}
+.item.on{border-color:var(--accent);background:var(--chip);box-shadow:inset 0 0 0 1px var(--accent)}
+.seg{display:flex;background:var(--chip);border-radius:12px;padding:4px;gap:4px}
+.seg button{flex:1;border:0;background:transparent;color:var(--ink);font:inherit;font-weight:700;padding:10px 4px;border-radius:9px;cursor:pointer;min-height:44px}
+.seg button.on{background:var(--card);box-shadow:var(--shadow);color:var(--accent2)}
+label.fl{display:block;font-size:.85rem;color:var(--muted);margin:12px 0 6px;font-weight:500}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;padding:13px 16px;font:inherit;font-weight:700;cursor:pointer;background:var(--accent);color:#fff;min-height:50px;text-decoration:none}
+.btn.alt{background:var(--chip);color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.sm{padding:8px 12px;min-height:42px;font-size:.9rem;border-radius:10px}
+.guide{background:var(--chip);border-radius:12px;padding:12px 14px;font-size:.92rem;margin-top:12px}
+.guide ul{margin:6px 0 0;padding-left:20px}.guide li{margin:3px 0}
+.notice{border-radius:12px;padding:11px 14px;font-size:.9rem;margin:10px 0}
+.notice.warn{background:var(--warnbg);color:var(--warn)}
+.notice.err{background:#fdecea;color:var(--bad)}
+.notice.ok{background:#e6f4ec;color:var(--ok)}
+@media(prefers-color-scheme:dark){.notice.err{background:#331714}.notice.ok{background:#12301f}}
+.hidden{display:none!important}
+.muted{color:var(--muted);font-size:.86rem}
+progress{width:100%;height:16px;accent-color:var(--accent);border:0;border-radius:99px;overflow:hidden;background:var(--chip)}
+progress::-webkit-progress-bar{background:var(--chip);border-radius:99px}
+progress::-webkit-progress-value{background:var(--accent)}
+.switch{display:flex;gap:10px;align-items:flex-start;margin:12px 0 0;cursor:pointer;font-size:.92rem;padding:6px 0}
+.switch input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--accent)}
+.court{width:100%;height:auto;display:block;margin-top:10px;border-radius:10px}
+.bigresult{text-align:center;padding:8px 0 2px}
+.bigresult .num{font-size:3rem;font-weight:900;line-height:1.1;color:var(--accent2)}
+.bigresult .unit{font-size:1rem;color:var(--muted);font-weight:700}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+@media(max-width:560px){.split{grid-template-columns:1fr}}
+.splitbox{border:1px solid var(--line);border-radius:12px;padding:12px}
+.splitbox h3{margin:0 0 8px;font-size:.92rem}
+.splitbox.perf h3{color:var(--accent2)}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px dashed var(--line);font-size:.94rem}
+.kv:last-child{border-bottom:0}
+.kv b{font-variant-numeric:tabular-nums;text-align:right}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:700}
+.rec-wrap{overflow-x:auto}
+.foot{color:var(--muted);font-size:.8rem;text-align:center;margin-top:22px;line-height:1.7}
+.qr-row{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.line-qr-wrap{display:flex;gap:10px;align-items:center;text-align:left}
+.line-qr{display:block;width:84px;height:84px;background:#fff;border-radius:8px;overflow:hidden;flex:none}
+.line-qr svg{width:100%;height:100%;display:block}
+/* ===== 全螢幕即時相機 ===== */
+#liveOverlay{position:fixed;inset:0;background:#000;z-index:60;display:none}
+#liveOverlay.on{display:block}
+#liveVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#liveCanvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.hud{position:absolute;background:rgba(20,8,40,.62);color:#fff;border-radius:12px;padding:9px 12px;font-size:.84rem;line-height:1.5;backdrop-filter:blur(3px)}
+#hudPos{top:calc(10px + env(safe-area-inset-top,0px));left:10px;max-width:min(78vw,340px)}
+#hudPos .ok{color:#7CFC9A}#hudPos .no{color:#ffb3ab}
+#hudPos .ready{font-weight:900;color:#7CFC9A;font-size:1rem}
+#hudStat{top:calc(10px + env(safe-area-inset-top,0px));right:10px;text-align:right;font-variant-numeric:tabular-nums}
+#hudMsg{left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top,0px));font-weight:900;font-size:1.05rem;text-align:center;max-width:60vw}
+@media(max-width:640px){#hudMsg{top:auto;bottom:calc(150px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));max-width:92vw}}
+#liveBar{position:absolute;left:0;right:0;bottom:0;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:12px 12px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:linear-gradient(transparent,rgba(0,0,0,.55))}
+#liveBar .btn{min-height:52px;padding:12px 18px;flex:0 1 auto}
+#liveBar .btn.alt{background:rgba(255,255,255,.88);color:#2e1a47}
+#recBtn.rec{background:#b3261e;color:#fff}
+.adjrow{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.adjrow .btn{flex:0 0 auto}
+@media print{html,body{background:#fff!important}.wrap{max-width:none;padding:0}.wrap>*{display:none!important}#pane-report{display:block!important}}
+</style>
+</head>
+<body>
+<span class="page-watermark" data-logo aria-hidden="true"></span>
+<div class="wrap">
+  <p class="brand"><span class="brand-logo" data-logo role="img" aria-label="Hank Motion Lab Logo"></span>Hank Motion Lab <span class="brand-module">SPEED</span></p>
+  <h1>速度敏捷 SPEED</h1>
+  <p class="sub">FLY10 飛行速度・505 左右變向・Lateral Shuffle 側移｜RTMPose 本機即時分析，影像不上傳。地上先標好位置，畫面手動標線，骨盆中心過線計時；表現數據（Performance）與動作品質（Movement Quality）分開看，不混為一談。</p>
+
+  <div class="tabs" role="tablist">
+    <button id="tab-test" class="on" onclick="showTab('test')">檢測</button>
+    <button id="tab-records" onclick="showTab('records')">紀錄</button>
+    <button id="tab-report" onclick="showTab('report')">報告</button>
+  </div>
+
+  <div id="pane-test">
+    <section class="card">
+      <h2><span class="step">1</span>選擇測驗</h2>
+      <div class="grid" id="itemGrid"></div>
+      <div id="optBox"></div>
+      <div class="guide" id="itemGuide"></div>
+      <label class="switch"><input type="checkbox" id="voiceChk" checked>聲音回饋（繁體中文、台灣口音、1.2 倍速；就定位後語音「請開始」，成績只報秒數數字）</label>
+      <p class="muted" id="voiceName" style="margin:2px 0 0">目前語音：偵測中…</p>
+      <label class="fl">開始倒數（按開始量測後）</label>
+      <div class="seg" id="countdownSeg">
+        <button data-cd="5" class="on">5 秒</button>
+        <button data-cd="10">10 秒</button>
+      </div>
+    </section>
+
+    <section class="card" id="modelBox">
+      <h2><span class="step">2</span>載入 AI 模型（RTMPose）</h2>
+      <button class="btn" id="loadModelBtn" onclick="loadModels(true).catch(function(){})" style="width:100%">載入 AI 模型（首次共約 38MB，建議用 Wi-Fi）</button>
+      <div id="modelProgWrap" class="hidden" style="margin-top:12px">
+        <progress id="modelProg" max="100" value="0"></progress>
+        <p class="muted" style="margin:6px 0 0"><b id="modelProgPct">0%</b>　<span id="modelProgText"></span></p>
+      </div>
+      <p class="muted" id="modelStatus" style="margin:10px 0 0">模型只下載一次並快取在本機，之後開啟直接載入。影像只在本機運算，不上傳。</p>
+      <div class="row hidden" id="modelCancelRow" style="margin-top:10px">
+        <button class="btn alt sm" onclick="cancelLoad()">取消載入</button>
+      </div>
+      <div class="row hidden" id="modelFailRow" style="margin-top:10px">
+        <button class="btn sm" onclick="loadModels(true).catch(function(){})">重試載入</button>
+        <button class="btn alt sm" onclick="clearCacheAndRetry()">清除快取再試</button>
+        <button class="btn alt sm" onclick="copyErrorInfo(this)">複製錯誤資訊</button>
+      </div>
+      <div id="modelErrDetail" class="notice err hidden"></div>
+      <div id="analyzeStatus" class="notice hidden"></div>
+    </section>
+
+    <section class="card">
+      <h2><span class="step">3</span>即時相機量測</h2>
+      <p class="muted" style="margin:0 0 10px">開啟相機後先拖曳畫面上的黃色標線，對齊地上標記（錐筒／膠帶線），按「確認標線」鎖定；再按「開始量測」，就定位判定通過後語音「請開始」。量測過程自動錄影（相機＋骨架＋標線＋數據），結束後可下載。</p>
+      <button class="btn" id="camBtn" onclick="startCamera()" style="width:100%">開啟相機（全螢幕）</button>
+      <div id="liveNotice" class="notice warn hidden"></div>
+    </section>
+
+    <section class="card hidden" id="resultCard">
+      <h2>本次結果</h2>
+      <div id="resultBox"></div>
+      <div class="adjrow" id="adjRow"></div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn alt" id="dlVideoBtn" onclick="downloadProcessVideo()" disabled>下載過程影片</button>
+        <button class="btn" onclick="startCamera()">再測一次</button>
+      </div>
+    </section>
+  </div>
+
+  <div id="pane-records" class="hidden">
+    <section class="card">
+      <h2>本次紀錄</h2>
+      <div id="recordsBox"><p class="muted">尚無紀錄。完成一次量測後會出現在這裡。</p></div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn alt sm" onclick="exportCSV()">匯出 CSV</button>
+        <button class="btn alt sm" onclick="exportBackup()">匯出備份 JSON</button>
+        <button class="btn alt sm" onclick="document.getElementById('importFile').click()">匯入備份</button>
+        <button class="btn alt sm" onclick="clearRecords()">清空紀錄</button>
+      </div>
+      <input type="file" id="importFile" accept=".json,application/json" class="hidden" onchange="importBackup(this)">
+      <p class="muted">紀錄只存在本次開啟的頁面裡，關閉前請匯出 CSV 或備份 JSON 保存；下次開啟匯入備份即可接續。</p>
+    </section>
+  </div>
+
+  <div id="pane-report" class="hidden">
+    <section class="card" id="reportCard">
+      <h2>速度敏捷報告</h2>
+      <div id="reportBox"></div>
+      <div class="row" style="margin-top:14px">
+        <button class="btn" onclick="downloadReportPNG()">下載報告 PNG</button>
+        <button class="btn alt" onclick="shareReportPNG()">分享圖片</button>
+        <button class="btn alt" onclick="window.print()">列印／存 PDF</button>
+      </div>
+      <p class="muted">報告以每項目最佳一筆紀錄組成；尚無紀錄的項目顯示未檢測。</p>
+    </section>
+  </div>
+
+  <p class="foot">Hank Motion Lab・SPEED・RTMPose／RTMDet © OpenMMLab（Apache-2.0）・ONNX Runtime Web（MIT）・SPEED 2026.12.31 浮水印前置版（FLY10／505／Shuffle）<br>
+    <span class="qr-row">
+      <span class="line-qr-wrap">
+        <span class="line-qr" data-line-qr role="img" aria-label="LINE 官方 @oos1684u QR Code"></span>
+        <span><b>LINE 官方 @oos1684u</b><br><span class="muted">掃描 QR Code 加入</span></span>
+      </span>
+      <span class="line-qr-wrap">
+        <span class="line-qr" data-ig-qr role="img" aria-label="IG 官方 @HANKPERFORMANCELAB QR Code"></span>
+        <span><b>官方 IG @HANKPERFORMANCELAB</b><br><span class="muted">掃描 QR Code 追蹤</span></span>
+      </span>
+    </span></p>
+</div>
+
+<div id="liveOverlay" aria-label="即時相機量測">
+  <video id="liveVideo" playsinline muted></video>
+  <canvas id="liveCanvas"></canvas>
+  <div class="hud" id="hudPos"></div>
+  <div class="hud" id="hudStat"></div>
+  <div class="hud hidden" id="hudMsg"></div>
+  <div id="liveBar">
+    <button class="btn alt" id="lineBtn" onclick="toggleLines()">確認標線</button>
+    <button class="btn" id="startBtn" onclick="onStartBtn()">開始量測</button>
+    <button class="btn alt hidden" id="recBtn" onclick="downloadProcessVideo()">下載過程影片</button>
+    <button class="btn alt" onclick="stopCamera()">結束</button>
+  </div>
+</div>
+<script>
+"use strict";
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function setStatus(id,msg,kind){var el=$(id);if(!el)return;el.textContent=msg;el.className="notice "+(kind||"warn");}
+var twVoice=null;
+var IG_QR_PATH="M11 0h32v1h-32zM118 0h2v1h-2zM125 0h2v1h-2zM141 0h2v1h-2zM148 0h2v1h-2zM179 0h2v1h-2zM202 0h2v1h-2zM225 0h2v1h-2zM248 0h2v1h-2zM271 0h33v1h-33zM8 1h37v1h-37zM71 1h4v1h-4zM116 1h5v1h-5zM124 1h5v1h-5zM139 1h5v1h-5zM147 1h5v1h-5zM155 1h4v1h-4zM178 1h5v1h-5zM201 1h4v1h-4zM223 1h6v4h-6zM239 1h4v1h-4zM246 1h6v4h-6zM269 1h37v1h-37zM6 2h41v1h-41zM70 2h5v3h-5zM116 2h6v3h-6zM123 2h6v1h-6zM139 2h6v3h-6zM146 2h6v1h-6zM154 2h6v3h-6zM177 2h6v3h-6zM200 2h6v3h-6zM239 2h5v3h-5zM267 2h41v1h-41zM5 3h43v1h-43zM123 3h7v1h-7zM146 3h7v1h-7zM266 3h43v1h-43zM4 4h45v1h-45zM123 4h6v1h-6zM146 4h6v1h-6zM265 4h45v1h-45zM3 5h47v1h-47zM71 5h3v1h-3zM116 5h5v1h-5zM124 5h5v1h-5zM139 5h5v1h-5zM147 5h5v1h-5zM155 5h4v1h-4zM178 5h4v1h-4zM201 5h4v1h-4zM224 5h4v1h-4zM240 5h3v1h-3zM247 5h4v1h-4zM264 5h47v1h-47zM2 6h49v1h-49zM149 6h1v1h-1zM225 6h2v1h-2zM263 6h49v1h-49zM2 7h9v1h-9zM42 7h9v1h-9zM263 7h9v1h-9zM303 7h9v1h-9zM1 8h9v1h-9zM44 8h8v2h-8zM87 8h2v1h-2zM94 8h3v1h-3zM109 8h4v1h-4zM140 8h3v1h-3zM156 8h2v1h-2zM172 8h1v1h-1zM186 8h3v1h-3zM209 8h4v1h-4zM225 8h2v1h-2zM262 8h8v2h-8zM304 8h9v1h-9zM1 9h8v1h-8zM71 9h4v1h-4zM78 9h4v1h-4zM86 9h4v1h-4zM93 9h5v1h-5zM102 9h3v1h-3zM108 9h6v4h-6zM124 9h4v1h-4zM139 9h5v4h-5zM155 9h4v1h-4zM170 9h5v3h-5zM185 9h5v4h-5zM208 9h5v1h-5zM224 9h4v1h-4zM305 9h8v1h-8zM1 10h7v1h-7zM45 10h7v1h-7zM70 10h5v2h-5zM78 10h5v2h-5zM85 10h6v2h-6zM93 10h6v2h-6zM101 10h5v2h-5zM124 10h5v2h-5zM154 10h6v2h-6zM208 10h6v3h-6zM223 10h6v2h-6zM261 10h8v1h-8zM306 10h7v1h-7zM0 11h8v1h-8zM46 11h7v30h-7zM261 11h7v30h-7zM306 11h8v1h-8zM0 12h7v28h-7zM71 12h4v1h-4zM78 12h4v1h-4zM86 12h4v1h-4zM93 12h5v1h-5zM102 12h3v1h-3zM124 12h4v1h-4zM155 12h4v1h-4zM170 12h4v1h-4zM224 12h4v1h-4zM307 12h7v29h-7zM87 13h2v1h-2zM94 13h3v1h-3zM109 13h4v1h-4zM140 13h3v1h-3zM156 13h2v1h-2zM171 13h2v1h-2zM186 13h3v1h-3zM209 13h4v1h-4zM225 13h2v1h-2zM24 14h5v1h-5zM285 14h4v1h-4zM21 15h11v1h-11zM282 15h11v1h-11zM20 16h13v1h-13zM63 16h4v2h-4zM71 16h3v1h-3zM87 16h2v1h-2zM94 16h3v1h-3zM118 16h2v1h-2zM201 16h4v2h-4zM209 16h4v1h-4zM216 16h5v2h-5zM224 16h4v2h-4zM232 16h3v1h-3zM240 16h3v1h-3zM280 16h14v1h-14zM18 17h17v1h-17zM70 17h5v3h-5zM86 17h4v1h-4zM93 17h5v3h-5zM117 17h4v1h-4zM208 17h5v1h-5zM232 17h4v1h-4zM239 17h5v3h-5zM279 17h17v1h-17zM17 18h19v2h-19zM62 18h6v2h-6zM86 18h5v1h-5zM116 18h5v2h-5zM200 18h6v2h-6zM208 18h6v1h-6zM215 18h6v2h-6zM223 18h6v2h-6zM231 18h5v2h-5zM278 18h18v1h-18zM86 19h4v2h-4zM208 19h5v2h-5zM277 19h20v1h-20zM16 20h21v1h-21zM63 20h4v1h-4zM71 20h4v1h-4zM94 20h3v1h-3zM117 20h3v1h-3zM201 20h4v1h-4zM216 20h5v1h-5zM224 20h4v1h-4zM232 20h4v1h-4zM239 20h4v1h-4zM277 20h21v1h-21zM15 21h23v4h-23zM210 21h1v1h-1zM217 21h2v1h-2zM276 21h22v1h-22zM276 22h23v2h-23zM80 23h1v1h-1zM94 23h3v1h-3zM110 23h2v1h-2zM118 23h1v1h-1zM125 23h3v1h-3zM141 23h1v1h-1zM148 23h3v1h-3zM248 23h2v1h-2zM63 24h4v4h-4zM78 24h5v1h-5zM86 24h4v1h-4zM93 24h5v1h-5zM101 24h4v1h-4zM108 24h6v4h-6zM117 24h4v1h-4zM124 24h5v1h-5zM139 24h5v2h-5zM147 24h5v1h-5zM163 24h4v1h-4zM170 24h4v1h-4zM247 24h4v1h-4zM275 24h24v4h-24zM14 25h24v1h-24zM77 25h6v2h-6zM85 25h6v2h-6zM93 25h6v1h-6zM101 25h5v3h-5zM116 25h5v3h-5zM123 25h6v1h-6zM146 25h6v1h-6zM162 25h5v1h-5zM170 25h5v3h-5zM246 25h6v3h-6zM15 26h23v5h-23zM92 26h7v1h-7zM123 26h7v1h-7zM139 26h6v1h-6zM146 26h7v1h-7zM162 26h6v1h-6zM78 27h5v1h-5zM86 27h4v2h-4zM93 27h6v1h-6zM123 27h6v1h-6zM139 27h5v1h-5zM146 27h6v1h-6zM162 27h5v1h-5zM64 28h2v1h-2zM78 28h4v1h-4zM93 28h5v1h-5zM102 28h3v1h-3zM109 28h4v1h-4zM117 28h3v1h-3zM124 28h5v1h-5zM140 28h4v1h-4zM147 28h5v1h-5zM163 28h3v1h-3zM171 28h3v1h-3zM247 28h4v1h-4zM276 28h23v3h-23zM95 29h1v1h-1zM126 29h1v1h-1zM149 29h1v1h-1zM16 31h21v2h-21zM63 31h4v1h-4zM95 31h2v1h-2zM102 31h2v1h-2zM117 31h3v1h-3zM148 31h3v1h-3zM155 31h4v1h-4zM164 31h1v1h-1zM179 31h2v1h-2zM194 31h3v1h-3zM201 31h4v1h-4zM217 31h3v1h-3zM232 31h3v1h-3zM240 31h3v1h-3zM277 31h21v2h-21zM62 32h6v4h-6zM93 32h5v4h-5zM101 32h5v4h-5zM116 32h5v1h-5zM132 32h4v4h-4zM147 32h5v1h-5zM154 32h6v4h-6zM163 32h4v1h-4zM178 32h4v1h-4zM193 32h5v4h-5zM200 32h6v4h-6zM216 32h5v4h-5zM231 32h5v3h-5zM239 32h5v1h-5zM247 32h4v4h-4zM17 33h19v1h-19zM116 33h6v2h-6zM146 33h6v2h-6zM162 33h5v2h-5zM177 33h6v2h-6zM238 33h6v2h-6zM278 33h19v1h-19zM18 34h17v1h-17zM279 34h17v1h-17zM19 35h15v1h-15zM116 35h5v1h-5zM147 35h5v1h-5zM163 35h4v1h-4zM178 35h4v1h-4zM232 35h4v1h-4zM239 35h5v1h-5zM280 35h15v1h-15zM20 36h12v1h-12zM63 36h4v1h-4zM95 36h1v1h-1zM103 36h1v1h-1zM117 36h3v1h-3zM148 36h3v1h-3zM155 36h4v1h-4zM164 36h1v1h-1zM179 36h2v1h-2zM194 36h3v1h-3zM201 36h4v1h-4zM217 36h2v1h-2zM233 36h1v1h-1zM240 36h3v1h-3zM281 36h12v1h-12zM23 37h7v1h-7zM284 37h7v1h-7zM64 39h2v1h-2zM86 39h4v2h-4zM110 39h2v1h-2zM125 39h3v1h-3zM133 39h2v1h-2zM155 39h4v1h-4zM194 39h3v1h-3zM201 39h4v1h-4zM209 39h4v1h-4zM216 39h5v1h-5zM224 39h4v1h-4zM248 39h2v1h-2zM0 40h8v2h-8zM63 40h4v1h-4zM109 40h4v1h-4zM124 40h5v3h-5zM132 40h4v1h-4zM154 40h6v4h-6zM193 40h5v3h-5zM200 40h6v3h-6zM208 40h5v1h-5zM215 40h6v1h-6zM223 40h6v3h-6zM247 40h4v4h-4zM45 41h8v1h-8zM62 41h6v1h-6zM85 41h6v2h-6zM108 41h6v1h-6zM131 41h5v1h-5zM208 41h6v1h-6zM215 41h7v1h-7zM261 41h8v1h-8zM306 41h8v1h-8zM1 42h7v1h-7zM45 42h7v1h-7zM63 42h4v2h-4zM109 42h5v1h-5zM132 42h4v2h-4zM208 42h5v2h-5zM215 42h6v1h-6zM262 42h7v1h-7zM306 42h7v1h-7zM1 43h8v1h-8zM44 43h8v1h-8zM86 43h4v1h-4zM109 43h4v1h-4zM124 43h4v1h-4zM193 43h4v1h-4zM201 43h4v1h-4zM216 43h5v1h-5zM224 43h4v1h-4zM262 43h8v1h-8zM305 43h8v1h-8zM1 44h9v1h-9zM43 44h9v1h-9zM156 44h3v1h-3zM210 44h2v1h-2zM217 44h3v1h-3zM225 44h2v1h-2zM262 44h9v1h-9zM304 44h9v1h-9zM2 45h11v1h-11zM41 45h10v1h-10zM263 45h11v1h-11zM302 45h10v1h-10zM3 46h48v1h-48zM64 46h2v1h-2zM125 46h2v1h-2zM156 46h2v1h-2zM218 46h1v1h-1zM263 46h48v1h-48zM3 47h47v1h-47zM63 47h4v1h-4zM79 47h3v1h-3zM94 47h4v1h-4zM110 47h2v1h-2zM124 47h5v2h-5zM140 47h4v1h-4zM154 47h6v4h-6zM170 47h4v1h-4zM186 47h3v1h-3zM201 47h4v1h-4zM216 47h5v2h-5zM232 47h3v1h-3zM247 47h4v1h-4zM264 47h47v1h-47zM4 48h45v1h-45zM62 48h6v3h-6zM78 48h5v3h-5zM93 48h5v3h-5zM109 48h4v3h-4zM139 48h5v3h-5zM170 48h5v3h-5zM185 48h5v3h-5zM201 48h5v1h-5zM231 48h5v3h-5zM247 48h5v1h-5zM265 48h45v1h-45zM5 49h43v1h-43zM123 49h6v1h-6zM200 49h6v1h-6zM215 49h6v1h-6zM246 49h6v1h-6zM266 49h43v1h-43zM7 50h39v1h-39zM124 50h5v1h-5zM201 50h4v1h-4zM216 50h5v1h-5zM247 50h4v1h-4zM268 50h39v1h-39zM9 51h35v1h-35zM63 51h4v1h-4zM79 51h3v1h-3zM94 51h3v1h-3zM110 51h2v1h-2zM124 51h4v1h-4zM140 51h3v1h-3zM155 51h4v1h-4zM171 51h3v1h-3zM187 51h2v1h-2zM202 51h2v1h-2zM217 51h3v1h-3zM232 51h3v1h-3zM248 51h2v1h-2zM270 51h35v1h-35zM12 52h29v1h-29zM273 52h29v1h-29zM71 54h3v1h-3zM79 54h2v1h-2zM94 54h3v1h-3zM110 54h2v1h-2zM125 54h2v1h-2zM149 54h1v1h-1zM178 54h4v1h-4zM240 54h3v1h-3zM248 54h2v1h-2zM63 55h4v4h-4zM70 55h5v1h-5zM78 55h5v4h-5zM93 55h5v1h-5zM109 55h4v1h-4zM124 55h5v4h-5zM147 55h4v1h-4zM163 55h4v2h-4zM177 55h6v4h-6zM239 55h5v1h-5zM247 55h4v1h-4zM70 56h6v2h-6zM93 56h6v2h-6zM108 56h6v2h-6zM147 56h5v2h-5zM238 56h6v2h-6zM246 56h6v2h-6zM162 57h5v1h-5zM70 58h5v1h-5zM93 58h5v1h-5zM109 58h4v1h-4zM147 58h4v1h-4zM163 58h3v1h-3zM239 58h5v1h-5zM247 58h4v1h-4zM71 59h3v1h-3zM79 59h3v1h-3zM94 59h4v1h-4zM110 59h2v1h-2zM125 59h3v1h-3zM149 59h1v1h-1zM178 59h4v1h-4zM240 59h3v1h-3zM248 59h2v1h-2zM49 61h1v1h-1zM72 61h1v1h-1zM172 61h1v1h-1zM195 61h1v1h-1zM241 61h1v1h-1zM2 62h3v1h-3zM18 62h2v1h-2zM25 62h3v1h-3zM32 62h5v1h-5zM40 62h4v1h-4zM47 62h5v1h-5zM70 62h5v1h-5zM78 62h4v1h-4zM94 62h4v1h-4zM101 62h5v2h-5zM109 62h4v1h-4zM117 62h3v1h-3zM132 62h4v1h-4zM170 62h5v1h-5zM178 62h4v1h-4zM193 62h5v1h-5zM201 62h4v2h-4zM209 62h3v1h-3zM224 62h4v1h-4zM239 62h5v1h-5zM247 62h4v1h-4zM263 62h3v1h-3zM270 62h4v2h-4zM278 62h3v1h-3zM285 62h5v2h-5zM293 62h4v2h-4zM1 63h5v3h-5zM17 63h4v3h-4zM24 63h5v3h-5zM31 63h6v3h-6zM39 63h6v3h-6zM47 63h6v3h-6zM70 63h6v3h-6zM78 63h5v1h-5zM93 63h5v1h-5zM108 63h6v3h-6zM116 63h5v3h-5zM131 63h6v3h-6zM169 63h6v3h-6zM178 63h5v1h-5zM192 63h6v1h-6zM208 63h5v3h-5zM223 63h6v3h-6zM238 63h6v1h-6zM246 63h6v3h-6zM262 63h5v3h-5zM277 63h5v3h-5zM77 64h6v1h-6zM93 64h6v1h-6zM100 64h6v2h-6zM177 64h6v2h-6zM192 64h7v1h-7zM200 64h6v2h-6zM238 64h7v1h-7zM269 64h6v1h-6zM284 64h6v2h-6zM292 64h6v1h-6zM78 65h5v1h-5zM93 65h5v2h-5zM192 65h6v1h-6zM238 65h6v1h-6zM270 65h5v1h-5zM293 65h5v1h-5zM2 66h4v1h-4zM18 66h3v1h-3zM25 66h3v1h-3zM32 66h5v1h-5zM40 66h4v1h-4zM47 66h5v1h-5zM70 66h5v1h-5zM78 66h4v1h-4zM101 66h5v1h-5zM109 66h4v1h-4zM117 66h3v1h-3zM132 66h4v1h-4zM170 66h5v1h-5zM178 66h4v1h-4zM193 66h5v1h-5zM201 66h4v1h-4zM209 66h4v1h-4zM224 66h4v1h-4zM239 66h5v1h-5zM247 66h4v1h-4zM263 66h3v1h-3zM270 66h4v1h-4zM278 66h4v1h-4zM285 66h5v1h-5zM293 66h4v1h-4zM33 67h2v1h-2zM41 67h2v1h-2zM48 67h3v1h-3zM71 67h3v1h-3zM102 67h2v1h-2zM110 67h2v1h-2zM133 67h2v1h-2zM171 67h3v1h-3zM194 67h3v1h-3zM225 67h2v1h-2zM240 67h3v1h-3zM286 67h2v1h-2zM56 69h2v1h-2zM79 69h3v1h-3zM103 69h1v1h-1zM110 69h2v1h-2zM134 69h1v1h-1zM148 69h2v1h-2zM248 69h2v1h-2zM256 69h2v1h-2zM294 69h2v1h-2zM301 69h3v1h-3zM32 70h4v1h-4zM55 70h5v1h-5zM78 70h5v1h-5zM94 70h4v1h-4zM101 70h5v2h-5zM109 70h5v1h-5zM116 70h5v4h-5zM132 70h4v1h-4zM140 70h4v1h-4zM147 70h5v1h-5zM155 70h4v2h-4zM163 70h4v1h-4zM179 70h2v1h-2zM201 70h4v1h-4zM216 70h4v1h-4zM239 70h4v1h-4zM247 70h4v1h-4zM254 70h5v1h-5zM262 70h5v2h-5zM277 70h5v2h-5zM293 70h5v1h-5zM300 70h5v1h-5zM32 71h5v3h-5zM54 71h6v2h-6zM77 71h6v3h-6zM93 71h5v3h-5zM108 71h6v3h-6zM131 71h6v3h-6zM139 71h5v3h-5zM146 71h6v2h-6zM162 71h5v3h-5zM178 71h4v3h-4zM200 71h6v3h-6zM216 71h5v3h-5zM239 71h5v3h-5zM246 71h6v3h-6zM254 71h6v3h-6zM292 71h6v3h-6zM300 71h6v3h-6zM100 72h6v1h-6zM154 72h6v1h-6zM261 72h6v1h-6zM277 72h6v1h-6zM55 73h5v1h-5zM101 73h5v1h-5zM147 73h5v1h-5zM155 73h4v1h-4zM262 73h5v1h-5zM277 73h5v1h-5zM33 74h3v1h-3zM55 74h4v1h-4zM78 74h4v1h-4zM94 74h3v1h-3zM101 74h4v1h-4zM109 74h4v1h-4zM117 74h4v1h-4zM132 74h4v1h-4zM140 74h3v1h-3zM147 74h4v1h-4zM156 74h2v1h-2zM163 74h3v1h-3zM179 74h2v1h-2zM201 74h4v1h-4zM217 74h3v1h-3zM240 74h3v1h-3zM247 74h4v1h-4zM255 74h4v1h-4zM262 74h4v1h-4zM278 74h4v1h-4zM293 74h4v1h-4zM300 74h5v1h-5zM9 77h4v1h-4zM18 77h2v1h-2zM33 77h3v1h-3zM41 77h2v1h-2zM49 77h1v1h-1zM56 77h3v1h-3zM71 77h4v1h-4zM102 77h3v1h-3zM110 77h2v1h-2zM117 77h3v1h-3zM126 77h1v1h-1zM133 77h2v1h-2zM155 77h4v1h-4zM164 77h1v1h-1zM171 77h3v1h-3zM201 77h4v1h-4zM210 77h2v1h-2zM217 77h2v1h-2zM225 77h2v1h-2zM233 77h1v1h-1zM262 77h4v1h-4zM308 77h4v1h-4zM9 78h5v1h-5zM16 78h6v4h-6zM32 78h5v4h-5zM40 78h4v1h-4zM48 78h4v1h-4zM55 78h5v1h-5zM70 78h5v1h-5zM101 78h5v1h-5zM109 78h4v1h-4zM116 78h5v1h-5zM124 78h4v1h-4zM132 78h4v1h-4zM154 78h6v4h-6zM163 78h4v1h-4zM170 78h5v4h-5zM200 78h6v4h-6zM208 78h5v3h-5zM216 78h4v1h-4zM224 78h4v1h-4zM232 78h4v1h-4zM247 78h4v4h-4zM262 78h5v1h-5zM308 78h5v1h-5zM8 79h6v2h-6zM39 79h6v2h-6zM47 79h5v2h-5zM54 79h6v2h-6zM70 79h6v3h-6zM100 79h6v2h-6zM109 79h5v1h-5zM116 79h6v2h-6zM124 79h5v2h-5zM131 79h6v2h-6zM162 79h5v2h-5zM216 79h5v2h-5zM223 79h6v2h-6zM231 79h5v2h-5zM261 79h6v2h-6zM307 79h7v2h-7zM108 80h6v1h-6zM9 81h5v1h-5zM40 81h4v1h-4zM48 81h4v1h-4zM55 81h5v1h-5zM101 81h5v1h-5zM109 81h4v1h-4zM116 81h5v1h-5zM124 81h4v1h-4zM132 81h4v1h-4zM163 81h4v1h-4zM209 81h4v1h-4zM216 81h4v1h-4zM224 81h4v1h-4zM232 81h4v1h-4zM262 81h5v1h-5zM308 81h5v1h-5zM9 82h4v1h-4zM17 82h4v1h-4zM33 82h3v1h-3zM41 82h2v1h-2zM56 82h3v1h-3zM71 82h4v1h-4zM102 82h3v1h-3zM117 82h3v1h-3zM133 82h2v1h-2zM155 82h4v1h-4zM171 82h2v1h-2zM201 82h4v1h-4zM210 82h1v1h-1zM218 82h1v1h-1zM225 82h2v1h-2zM233 82h1v1h-1zM262 82h4v1h-4zM308 82h4v1h-4zM2 85h3v1h-3zM25 85h3v1h-3zM33 85h3v1h-3zM40 85h4v2h-4zM55 85h4v1h-4zM125 85h2v1h-2zM147 85h4v1h-4zM162 85h5v1h-5zM171 85h3v1h-3zM178 85h4v1h-4zM202 85h2v1h-2zM208 85h5v1h-5zM232 85h3v1h-3zM239 85h5v1h-5zM247 85h4v1h-4zM255 85h3v1h-3zM262 85h4v1h-4zM278 85h3v1h-3zM285 85h4v1h-4zM301 85h3v1h-3zM310 85h1v1h-1zM1 86h5v3h-5zM24 86h5v3h-5zM32 86h5v3h-5zM55 86h5v1h-5zM124 86h4v1h-4zM147 86h5v1h-5zM162 86h6v3h-6zM170 86h5v3h-5zM178 86h5v1h-5zM201 86h4v1h-4zM208 86h6v3h-6zM231 86h5v3h-5zM238 86h6v3h-6zM246 86h6v3h-6zM254 86h5v3h-5zM262 86h5v1h-5zM277 86h5v3h-5zM285 86h5v4h-5zM300 86h5v3h-5zM308 86h4v1h-4zM39 87h6v1h-6zM54 87h6v2h-6zM124 87h5v2h-5zM146 87h6v2h-6zM177 87h6v2h-6zM200 87h6v1h-6zM261 87h6v1h-6zM308 87h5v2h-5zM39 88h5v1h-5zM201 88h4v2h-4zM262 88h5v2h-5zM2 89h3v1h-3zM25 89h3v1h-3zM32 89h4v1h-4zM40 89h4v1h-4zM55 89h5v1h-5zM125 89h3v1h-3zM147 89h5v1h-5zM162 89h5v1h-5zM171 89h3v1h-3zM178 89h4v1h-4zM208 89h5v1h-5zM232 89h4v1h-4zM239 89h5v1h-5zM247 89h5v1h-5zM255 89h3v1h-3zM278 89h3v1h-3zM301 89h4v1h-4zM309 89h3v1h-3zM57 90h1v1h-1zM149 90h1v1h-1zM163 90h3v1h-3zM209 90h3v1h-3zM240 90h2v1h-2zM248 90h2v1h-2zM264 90h1v1h-1zM34 92h1v1h-1zM49 92h2v1h-2zM72 92h1v1h-1zM88 92h1v1h-1zM117 92h3v1h-3zM133 92h2v1h-2zM171 92h2v1h-2zM194 92h2v1h-2zM10 93h3v1h-3zM25 93h4v1h-4zM32 93h5v2h-5zM40 93h4v1h-4zM47 93h5v1h-5zM56 93h3v1h-3zM70 93h5v2h-5zM78 93h4v1h-4zM86 93h4v1h-4zM102 93h3v1h-3zM116 93h5v1h-5zM131 93h6v4h-6zM170 93h5v1h-5zM193 93h5v1h-5zM201 93h4v2h-4zM224 93h4v1h-4zM240 93h3v1h-3zM248 93h3v1h-3zM263 93h3v1h-3zM285 93h4v1h-4zM293 93h4v1h-4zM308 93h4v1h-4zM9 94h5v3h-5zM24 94h5v3h-5zM39 94h6v2h-6zM47 94h6v2h-6zM55 94h5v2h-5zM78 94h5v3h-5zM85 94h6v3h-6zM101 94h5v2h-5zM116 94h6v3h-6zM169 94h6v2h-6zM192 94h6v2h-6zM223 94h6v2h-6zM239 94h5v3h-5zM247 94h4v3h-4zM262 94h5v2h-5zM285 94h5v3h-5zM292 94h6v2h-6zM308 94h5v3h-5zM31 95h6v1h-6zM70 95h6v1h-6zM201 95h5v1h-5zM32 96h5v1h-5zM40 96h4v1h-4zM47 96h5v1h-5zM55 96h4v1h-4zM70 96h5v1h-5zM101 96h4v1h-4zM170 96h5v1h-5zM193 96h5v1h-5zM201 96h4v1h-4zM224 96h4v2h-4zM262 96h4v1h-4zM293 96h4v1h-4zM10 97h3v1h-3zM25 97h3v1h-3zM32 97h4v1h-4zM41 97h3v1h-3zM48 97h4v1h-4zM56 97h2v1h-2zM71 97h4v1h-4zM79 97h3v1h-3zM86 97h4v1h-4zM102 97h2v1h-2zM116 97h5v1h-5zM132 97h4v1h-4zM170 97h4v1h-4zM193 97h4v1h-4zM202 97h2v1h-2zM240 97h3v1h-3zM248 97h2v1h-2zM263 97h2v1h-2zM286 97h3v1h-3zM294 97h3v1h-3zM309 97h3v1h-3zM3 100h2v1h-2zM86 100h4v1h-4zM110 100h2v1h-2zM133 100h2v1h-2zM156 100h2v1h-2zM163 100h3v1h-3zM171 100h3v1h-3zM210 100h2v1h-2zM217 100h3v1h-3zM232 100h4v1h-4zM255 100h4v1h-4zM278 100h3v1h-3zM301 100h3v1h-3zM309 100h3v1h-3zM2 101h4v1h-4zM33 101h3v1h-3zM56 101h3v1h-3zM71 101h4v1h-4zM85 101h6v4h-6zM109 101h4v1h-4zM132 101h4v1h-4zM155 101h4v1h-4zM162 101h5v4h-5zM170 101h5v4h-5zM186 101h4v1h-4zM209 101h4v1h-4zM216 101h5v4h-5zM231 101h5v1h-5zM254 101h6v3h-6zM270 101h4v4h-4zM277 101h5v1h-5zM300 101h5v4h-5zM308 101h5v1h-5zM1 102h5v2h-5zM32 102h5v2h-5zM55 102h5v2h-5zM70 102h5v2h-5zM108 102h6v2h-6zM131 102h5v1h-5zM154 102h6v1h-6zM185 102h5v2h-5zM208 102h5v2h-5zM231 102h6v2h-6zM277 102h6v1h-6zM307 102h6v2h-6zM132 103h4v2h-4zM155 103h4v2h-4zM277 103h5v2h-5zM2 104h4v1h-4zM33 104h3v1h-3zM56 104h3v1h-3zM71 104h4v1h-4zM109 104h4v1h-4zM186 104h3v1h-3zM209 104h4v1h-4zM231 104h5v1h-5zM254 104h5v1h-5zM308 104h5v1h-5zM86 105h4v1h-4zM110 105h2v1h-2zM164 105h2v1h-2zM171 105h3v1h-3zM217 105h2v1h-2zM232 105h3v1h-3zM255 105h4v1h-4zM278 105h3v1h-3zM301 105h3v1h-3zM309 105h3v1h-3zM80 107h1v1h-1zM10 108h3v1h-3zM17 108h4v1h-4zM25 108h3v1h-3zM48 108h4v1h-4zM78 108h5v1h-5zM86 108h4v1h-4zM94 108h4v1h-4zM232 108h4v1h-4zM247 108h4v1h-4zM256 108h2v1h-2zM278 108h3v1h-3zM286 108h3v1h-3zM9 109h5v3h-5zM17 109h5v1h-5zM24 109h5v3h-5zM47 109h5v1h-5zM77 109h6v3h-6zM85 109h6v3h-6zM93 109h5v1h-5zM231 109h5v1h-5zM246 109h6v3h-6zM255 109h4v1h-4zM277 109h5v3h-5zM285 109h5v3h-5zM16 110h6v2h-6zM47 110h6v1h-6zM93 110h6v1h-6zM231 110h6v2h-6zM254 110h5v1h-5zM47 111h5v2h-5zM93 111h5v1h-5zM255 111h4v1h-4zM9 112h4v1h-4zM17 112h4v1h-4zM25 112h3v1h-3zM78 112h5v1h-5zM86 112h4v1h-4zM94 112h4v1h-4zM231 112h5v1h-5zM247 112h4v1h-4zM255 112h3v1h-3zM278 112h3v1h-3zM286 112h3v1h-3zM49 113h2v1h-2zM79 113h3v1h-3zM87 113h2v1h-2zM95 113h1v1h-1zM134 113h46v1h-46zM233 113h2v1h-2zM130 114h54v1h-54zM41 115h2v1h-2zM57 115h1v1h-1zM72 115h1v1h-1zM87 115h2v1h-2zM127 115h60v1h-60zM264 115h1v1h-1zM278 115h3v1h-3zM287 115h1v1h-1zM2 116h3v1h-3zM17 116h4v2h-4zM40 116h4v1h-4zM55 116h4v1h-4zM63 116h4v1h-4zM71 116h4v1h-4zM79 116h3v1h-3zM85 116h6v4h-6zM125 116h64v1h-64zM217 116h3v1h-3zM262 116h5v2h-5zM277 116h5v1h-5zM285 116h5v2h-5zM309 116h3v1h-3zM1 117h5v3h-5zM39 117h6v2h-6zM55 117h5v3h-5zM62 117h6v2h-6zM70 117h5v1h-5zM78 117h5v2h-5zM124 117h66v1h-66zM216 117h5v3h-5zM277 117h6v1h-6zM308 117h5v3h-5zM16 118h6v1h-6zM70 118h6v1h-6zM122 118h70v1h-70zM261 118h6v1h-6zM276 118h7v1h-7zM284 118h6v1h-6zM17 119h4v1h-4zM39 119h5v1h-5zM63 119h4v1h-4zM70 119h5v1h-5zM78 119h4v1h-4zM121 119h72v1h-72zM262 119h5v1h-5zM277 119h6v1h-6zM285 119h5v1h-5zM2 120h3v1h-3zM18 120h2v1h-2zM40 120h4v1h-4zM56 120h3v1h-3zM64 120h2v1h-2zM71 120h3v1h-3zM79 120h2v1h-2zM86 120h4v1h-4zM120 120h74v1h-74zM217 120h3v1h-3zM262 120h4v1h-4zM277 120h5v1h-5zM285 120h4v1h-4zM309 120h2v1h-2zM119 121h15v1h-15zM180 121h15v1h-15zM118 122h13v1h-13zM183 122h13v1h-13zM11 123h1v1h-1zM25 123h3v1h-3zM33 123h3v1h-3zM48 123h3v1h-3zM72 123h2v1h-2zM94 123h4v1h-4zM118 123h11v1h-11zM185 123h11v1h-11zM225 123h2v1h-2zM233 123h1v1h-1zM247 123h4v1h-4zM255 123h3v1h-3zM271 123h2v1h-2zM294 123h2v1h-2zM302 123h1v1h-1zM9 124h4v1h-4zM24 124h5v1h-5zM32 124h5v4h-5zM40 124h4v1h-4zM47 124h5v4h-5zM70 124h5v3h-5zM93 124h5v1h-5zM117 124h10v1h-10zM187 124h10v1h-10zM224 124h4v1h-4zM232 124h4v1h-4zM246 124h6v4h-6zM254 124h5v4h-5zM270 124h5v1h-5zM293 124h4v1h-4zM301 124h4v1h-4zM9 125h5v2h-5zM24 125h6v2h-6zM39 125h5v2h-5zM93 125h6v2h-6zM116 125h10v1h-10zM188 125h10v1h-10zM223 125h5v2h-5zM231 125h5v2h-5zM269 125h6v2h-6zM292 125h6v2h-6zM300 125h5v2h-5zM116 126h9v2h-9zM189 126h9v1h-9zM9 127h4v1h-4zM24 127h5v1h-5zM40 127h4v1h-4zM71 127h4v1h-4zM93 127h5v1h-5zM180 127h2v1h-2zM190 127h8v1h-8zM224 127h4v1h-4zM232 127h4v1h-4zM270 127h5v1h-5zM293 127h4v1h-4zM301 127h4v1h-4zM25 128h3v1h-3zM33 128h2v1h-2zM49 128h2v1h-2zM72 128h2v1h-2zM94 128h3v1h-3zM115 128h9v1h-9zM178 128h6v1h-6zM190 128h9v1h-9zM247 128h4v1h-4zM256 128h2v1h-2zM271 128h3v1h-3zM295 128h1v1h-1zM115 129h8v2h-8zM177 129h8v1h-8zM191 129h8v2h-8zM176 130h10v2h-10zM3 131h2v1h-2zM32 131h4v1h-4zM40 131h4v1h-4zM79 131h3v1h-3zM114 131h8v4h-8zM192 131h8v5h-8zM216 131h4v1h-4zM240 131h2v1h-2zM248 131h2v1h-2zM263 131h3v1h-3zM271 131h2v1h-2zM278 131h3v1h-3zM286 131h3v1h-3zM301 131h4v1h-4zM309 131h3v1h-3zM2 132h4v1h-4zM32 132h5v1h-5zM39 132h5v1h-5zM78 132h5v3h-5zM175 132h11v1h-11zM216 132h5v1h-5zM239 132h4v1h-4zM247 132h4v3h-4zM262 132h5v3h-5zM270 132h4v1h-4zM277 132h5v3h-5zM285 132h5v3h-5zM300 132h5v1h-5zM308 132h5v3h-5zM1 133h5v2h-5zM31 133h6v1h-6zM39 133h6v1h-6zM176 133h10v2h-10zM215 133h6v1h-6zM239 133h5v1h-5zM270 133h5v1h-5zM300 133h6v2h-6zM32 134h5v2h-5zM39 134h5v1h-5zM153 134h8v1h-8zM216 134h5v2h-5zM239 134h4v1h-4zM270 134h4v2h-4zM2 135h3v1h-3zM40 135h4v1h-4zM79 135h3v1h-3zM114 135h7v2h-7zM149 135h16v1h-16zM176 135h9v1h-9zM240 135h3v1h-3zM248 135h2v1h-2zM263 135h3v1h-3zM278 135h3v1h-3zM286 135h3v1h-3zM300 135h5v1h-5zM308 135h4v1h-4zM34 136h1v1h-1zM147 136h20v1h-20zM177 136h8v1h-8zM193 136h8v41h-8zM218 136h1v1h-1zM302 136h2v1h-2zM113 137h8v39h-8zM145 137h24v1h-24zM178 137h5v1h-5zM2 138h3v1h-3zM41 138h2v1h-2zM57 138h1v1h-1zM63 138h4v1h-4zM144 138h26v1h-26zM210 138h1v1h-1zM279 138h2v1h-2zM1 139h5v1h-5zM25 139h4v1h-4zM40 139h4v1h-4zM48 139h4v1h-4zM55 139h4v1h-4zM62 139h6v4h-6zM94 139h4v1h-4zM142 139h29v1h-29zM208 139h5v2h-5zM216 139h4v1h-4zM232 139h4v1h-4zM277 139h5v1h-5zM285 139h4v1h-4zM1 140h6v2h-6zM24 140h5v3h-5zM39 140h6v3h-6zM47 140h5v3h-5zM55 140h5v3h-5zM93 140h5v3h-5zM141 140h32v1h-32zM216 140h5v3h-5zM231 140h5v3h-5zM277 140h6v3h-6zM285 140h5v3h-5zM140 141h34v1h-34zM208 141h6v1h-6zM1 142h5v1h-5zM140 142h13v1h-13zM161 142h13v1h-13zM208 142h5v1h-5zM2 143h4v1h-4zM25 143h3v1h-3zM40 143h4v1h-4zM48 143h3v1h-3zM56 143h3v1h-3zM63 143h4v1h-4zM94 143h3v1h-3zM139 143h12v1h-12zM163 143h12v1h-12zM209 143h4v1h-4zM217 143h3v1h-3zM232 143h3v1h-3zM277 143h5v1h-5zM286 143h3v1h-3zM138 144h11v1h-11zM165 144h11v1h-11zM137 145h11v1h-11zM166 145h11v1h-11zM2 146h3v1h-3zM33 146h3v1h-3zM41 146h2v1h-2zM79 146h2v1h-2zM94 146h3v1h-3zM137 146h9v1h-9zM167 146h10v1h-10zM217 146h3v1h-3zM241 146h1v1h-1zM278 146h3v1h-3zM1 147h5v4h-5zM32 147h5v1h-5zM40 147h4v1h-4zM78 147h5v3h-5zM93 147h5v1h-5zM136 147h10v1h-10zM168 147h10v1h-10zM216 147h5v4h-5zM239 147h4v1h-4zM247 147h4v4h-4zM277 147h5v1h-5zM301 147h4v1h-4zM31 148h6v1h-6zM39 148h6v2h-6zM93 148h6v2h-6zM136 148h9v1h-9zM169 148h9v1h-9zM239 148h5v2h-5zM277 148h6v2h-6zM300 148h5v2h-5zM32 149h5v2h-5zM136 149h8v1h-8zM170 149h8v1h-8zM40 150h4v1h-4zM78 150h4v1h-4zM93 150h5v1h-5zM135 150h9v1h-9zM170 150h9v1h-9zM239 150h4v1h-4zM277 150h5v1h-5zM301 150h3v1h-3zM3 151h2v1h-2zM33 151h3v1h-3zM41 151h2v1h-2zM79 151h2v1h-2zM94 151h3v1h-3zM135 151h8v4h-8zM171 151h8v5h-8zM217 151h2v1h-2zM278 151h3v1h-3zM294 153h2v1h-2zM9 154h4v1h-4zM17 154h4v1h-4zM25 154h3v1h-3zM48 154h3v1h-3zM78 154h4v1h-4zM209 154h3v1h-3zM233 154h2v1h-2zM270 154h4v1h-4zM278 154h3v1h-3zM286 154h3v1h-3zM293 154h4v1h-4zM301 154h4v1h-4zM309 154h3v1h-3zM9 155h5v3h-5zM16 155h6v3h-6zM24 155h5v3h-5zM47 155h5v3h-5zM78 155h5v3h-5zM135 155h7v2h-7zM208 155h5v3h-5zM232 155h4v1h-4zM269 155h6v3h-6zM277 155h5v3h-5zM285 155h5v3h-5zM292 155h6v3h-6zM300 155h5v3h-5zM308 155h5v3h-5zM172 156h7v2h-7zM231 156h5v1h-5zM135 157h8v5h-8zM232 157h4v1h-4zM9 158h4v1h-4zM17 158h4v1h-4zM25 158h3v1h-3zM48 158h4v1h-4zM78 158h4v1h-4zM171 158h8v4h-8zM209 158h4v1h-4zM232 158h3v1h-3zM270 158h4v1h-4zM278 158h3v1h-3zM286 158h3v1h-3zM293 158h5v1h-5zM301 158h4v1h-4zM309 158h3v1h-3zM294 159h2v1h-2zM18 161h2v1h-2zM41 161h2v1h-2zM80 161h1v1h-1zM95 161h1v1h-1zM241 161h1v1h-1zM248 161h3v1h-3zM279 161h1v1h-1zM309 161h3v1h-3zM17 162h4v1h-4zM24 162h5v4h-5zM32 162h4v1h-4zM40 162h4v1h-4zM63 162h4v1h-4zM78 162h5v1h-5zM93 162h5v2h-5zM135 162h9v1h-9zM170 162h9v1h-9zM217 162h3v1h-3zM239 162h5v1h-5zM246 162h6v4h-6zM262 162h5v4h-5zM277 162h5v2h-5zM301 162h3v1h-3zM308 162h5v1h-5zM16 163h6v3h-6zM32 163h5v3h-5zM39 163h6v3h-6zM62 163h6v2h-6zM77 163h6v2h-6zM136 163h8v1h-8zM170 163h8v1h-8zM216 163h5v3h-5zM238 163h6v2h-6zM300 163h5v2h-5zM307 163h6v1h-6zM93 164h6v1h-6zM136 164h9v2h-9zM169 164h9v2h-9zM277 164h6v1h-6zM307 164h7v1h-7zM63 165h4v2h-4zM78 165h5v1h-5zM93 165h5v1h-5zM239 165h5v1h-5zM277 165h5v1h-5zM301 165h4v1h-4zM307 165h6v1h-6zM17 166h4v1h-4zM25 166h3v1h-3zM33 166h3v1h-3zM40 166h4v1h-4zM78 166h4v1h-4zM94 166h4v1h-4zM137 166h9v1h-9zM168 166h9v1h-9zM217 166h3v1h-3zM239 166h4v1h-4zM247 166h4v1h-4zM263 166h3v1h-3zM278 166h4v1h-4zM302 166h1v1h-1zM308 166h5v1h-5zM137 167h10v1h-10zM167 167h10v1h-10zM138 168h11v1h-11zM165 168h11v1h-11zM2 169h3v1h-3zM26 169h2v1h-2zM48 169h3v1h-3zM63 169h4v1h-4zM71 169h4v1h-4zM79 169h2v1h-2zM139 169h11v1h-11zM164 169h11v1h-11zM209 169h3v1h-3zM224 169h4v1h-4zM271 169h2v1h-2zM278 169h3v1h-3zM286 169h2v1h-2zM1 170h5v3h-5zM24 170h5v3h-5zM47 170h5v3h-5zM62 170h6v4h-6zM70 170h6v3h-6zM78 170h5v3h-5zM139 170h14v1h-14zM161 170h14v1h-14zM208 170h5v4h-5zM223 170h6v4h-6zM270 170h4v1h-4zM277 170h5v1h-5zM285 170h5v3h-5zM140 171h34v1h-34zM270 171h5v2h-5zM277 171h6v2h-6zM141 172h32v1h-32zM2 173h4v1h-4zM25 173h4v1h-4zM48 173h4v1h-4zM70 173h5v1h-5zM78 173h4v1h-4zM142 173h30v1h-30zM270 173h4v1h-4zM277 173h5v1h-5zM285 173h4v1h-4zM64 174h2v1h-2zM71 174h3v1h-3zM144 174h26v1h-26zM209 174h3v1h-3zM225 174h2v1h-2zM278 174h3v1h-3zM145 175h24v1h-24zM26 176h1v1h-1zM114 176h7v2h-7zM147 176h20v1h-20zM241 176h1v1h-1zM279 176h1v1h-1zM2 177h3v1h-3zM18 177h2v1h-2zM24 177h5v1h-5zM32 177h4v1h-4zM41 177h2v1h-2zM56 177h3v1h-3zM64 177h2v1h-2zM71 177h3v1h-3zM86 177h4v1h-4zM94 177h3v1h-3zM149 177h16v1h-16zM193 177h7v1h-7zM217 177h3v1h-3zM239 177h5v1h-5zM248 177h2v1h-2zM255 177h4v1h-4zM263 177h2v1h-2zM277 177h5v1h-5zM301 177h3v1h-3zM1 178h5v3h-5zM17 178h4v3h-4zM24 178h6v1h-6zM32 178h5v3h-5zM40 178h4v1h-4zM55 178h5v3h-5zM63 178h4v1h-4zM70 178h5v3h-5zM86 178h5v1h-5zM93 178h5v3h-5zM114 178h8v4h-8zM152 178h10v1h-10zM192 178h8v4h-8zM216 178h5v3h-5zM238 178h6v1h-6zM247 178h4v1h-4zM254 178h5v1h-5zM262 178h4v1h-4zM277 178h6v3h-6zM300 178h5v3h-5zM23 179h7v1h-7zM39 179h5v1h-5zM62 179h6v1h-6zM85 179h6v1h-6zM238 179h7v1h-7zM246 179h6v1h-6zM254 179h6v1h-6zM262 179h5v1h-5zM24 180h6v1h-6zM40 180h4v2h-4zM63 180h4v2h-4zM86 180h5v1h-5zM238 180h6v1h-6zM247 180h4v2h-4zM254 180h5v1h-5zM262 180h4v1h-4zM2 181h3v1h-3zM18 181h2v1h-2zM24 181h5v1h-5zM32 181h4v1h-4zM55 181h4v1h-4zM71 181h3v1h-3zM86 181h4v1h-4zM94 181h3v1h-3zM216 181h4v1h-4zM239 181h5v1h-5zM255 181h4v1h-4zM263 181h3v1h-3zM277 181h5v1h-5zM301 181h3v1h-3zM26 182h2v1h-2zM115 182h8v2h-8zM191 182h8v2h-8zM240 182h2v1h-2zM279 182h2v1h-2zM18 184h2v1h-2zM33 184h2v1h-2zM48 184h3v1h-3zM71 184h3v1h-3zM115 184h9v1h-9zM190 184h9v1h-9zM225 184h2v1h-2zM271 184h2v1h-2zM17 185h4v1h-4zM32 185h5v4h-5zM40 185h4v1h-4zM47 185h5v1h-5zM63 185h4v2h-4zM70 185h5v1h-5zM86 185h4v4h-4zM116 185h8v1h-8zM190 185h8v1h-8zM223 185h6v4h-6zM270 185h5v1h-5zM285 185h5v4h-5zM301 185h4v1h-4zM16 186h6v3h-6zM39 186h5v1h-5zM47 186h6v1h-6zM70 186h6v3h-6zM116 186h9v1h-9zM189 186h9v1h-9zM269 186h6v3h-6zM300 186h5v3h-5zM39 187h6v1h-6zM46 187h7v1h-7zM62 187h6v1h-6zM116 187h10v1h-10zM188 187h10v1h-10zM40 188h4v1h-4zM47 188h6v1h-6zM63 188h4v1h-4zM117 188h10v1h-10zM187 188h10v1h-10zM17 189h4v1h-4zM33 189h3v1h-3zM41 189h2v1h-2zM48 189h4v1h-4zM64 189h2v1h-2zM71 189h4v1h-4zM118 189h11v1h-11zM185 189h11v1h-11zM224 189h4v1h-4zM270 189h4v1h-4zM286 189h3v1h-3zM302 189h2v1h-2zM118 190h12v1h-12zM184 190h12v1h-12zM119 191h14v1h-14zM181 191h14v1h-14zM2 192h3v1h-3zM33 192h3v1h-3zM56 192h2v1h-2zM120 192h25v1h-25zM169 192h25v1h-25zM217 192h2v1h-2zM225 192h2v1h-2zM239 192h4v1h-4zM255 192h3v1h-3zM263 192h3v1h-3zM270 192h4v1h-4zM278 192h4v1h-4zM285 192h4v1h-4zM301 192h4v1h-4zM1 193h5v4h-5zM32 193h5v4h-5zM55 193h4v1h-4zM101 193h4v1h-4zM121 193h72v1h-72zM216 193h5v3h-5zM224 193h4v1h-4zM238 193h6v1h-6zM254 193h5v1h-5zM262 193h5v1h-5zM269 193h6v4h-6zM277 193h6v3h-6zM285 193h5v1h-5zM300 193h5v1h-5zM55 194h5v2h-5zM101 194h5v2h-5zM122 194h70v1h-70zM223 194h6v2h-6zM238 194h7v1h-7zM254 194h6v2h-6zM261 194h6v1h-6zM284 194h6v2h-6zM300 194h6v2h-6zM123 195h68v1h-68zM238 195h6v1h-6zM262 195h5v2h-5zM55 196h4v1h-4zM102 196h3v1h-3zM125 196h64v1h-64zM216 196h4v1h-4zM224 196h4v1h-4zM239 196h5v1h-5zM254 196h5v1h-5zM277 196h5v1h-5zM285 196h5v1h-5zM300 196h5v1h-5zM3 197h1v1h-1zM34 197h1v1h-1zM127 197h60v1h-60zM225 197h2v1h-2zM240 197h3v1h-3zM255 197h3v1h-3zM263 197h3v1h-3zM270 197h4v1h-4zM278 197h3v1h-3zM286 197h3v1h-3zM301 197h3v1h-3zM130 198h54v1h-54zM26 199h2v1h-2zM80 199h1v1h-1zM133 199h48v1h-48zM2 200h3v1h-3zM10 200h3v1h-3zM17 200h4v1h-4zM24 200h5v1h-5zM40 200h3v1h-3zM48 200h3v1h-3zM71 200h3v1h-3zM78 200h5v1h-5zM86 200h4v2h-4zM102 200h3v1h-3zM146 200h23v1h-23zM209 200h3v1h-3zM247 200h4v1h-4zM255 200h3v1h-3zM271 200h3v1h-3zM278 200h3v1h-3zM301 200h4v1h-4zM1 201h5v3h-5zM9 201h5v3h-5zM16 201h6v3h-6zM24 201h6v1h-6zM40 201h4v1h-4zM47 201h5v3h-5zM70 201h5v3h-5zM77 201h6v3h-6zM101 201h5v3h-5zM208 201h5v3h-5zM246 201h6v3h-6zM254 201h5v3h-5zM270 201h4v1h-4zM277 201h5v3h-5zM300 201h5v3h-5zM23 202h7v1h-7zM39 202h6v1h-6zM85 202h6v1h-6zM269 202h6v1h-6zM24 203h6v1h-6zM40 203h4v2h-4zM86 203h5v1h-5zM270 203h4v2h-4zM2 204h3v1h-3zM10 204h3v1h-3zM17 204h4v1h-4zM24 204h5v1h-5zM48 204h4v1h-4zM71 204h3v1h-3zM78 204h5v1h-5zM86 204h4v1h-4zM102 204h3v1h-3zM209 204h3v1h-3zM247 204h4v1h-4zM255 204h3v1h-3zM278 204h3v1h-3zM301 204h4v1h-4zM18 205h2v1h-2zM26 205h2v1h-2zM79 205h2v1h-2zM25 207h3v1h-3zM33 207h3v1h-3zM64 207h2v1h-2zM156 207h2v1h-2zM163 207h3v1h-3zM248 207h2v1h-2zM278 207h3v1h-3zM286 207h2v1h-2zM2 208h4v1h-4zM9 208h4v1h-4zM24 208h5v1h-5zM32 208h5v1h-5zM63 208h4v1h-4zM71 208h4v1h-4zM78 208h4v1h-4zM94 208h4v1h-4zM101 208h4v1h-4zM109 208h4v1h-4zM124 208h4v1h-4zM147 208h4v1h-4zM155 208h4v1h-4zM162 208h5v1h-5zM186 208h4v1h-4zM216 208h4v1h-4zM239 208h4v1h-4zM247 208h4v1h-4zM277 208h5v1h-5zM285 208h5v2h-5zM301 208h4v1h-4zM1 209h5v3h-5zM9 209h5v3h-5zM24 209h6v1h-6zM31 209h6v1h-6zM62 209h6v3h-6zM70 209h5v3h-5zM78 209h5v3h-5zM93 209h5v2h-5zM101 209h5v3h-5zM108 209h6v2h-6zM124 209h5v3h-5zM147 209h5v2h-5zM154 209h6v3h-6zM162 209h6v1h-6zM185 209h5v2h-5zM216 209h5v3h-5zM239 209h5v3h-5zM246 209h6v2h-6zM277 209h6v2h-6zM300 209h5v3h-5zM23 210h7v1h-7zM31 210h7v1h-7zM161 210h7v1h-7zM284 210h6v1h-6zM24 211h5v2h-5zM32 211h5v2h-5zM94 211h4v1h-4zM109 211h4v1h-4zM147 211h4v1h-4zM162 211h6v1h-6zM186 211h4v1h-4zM247 211h4v1h-4zM277 211h5v1h-5zM285 211h5v1h-5zM2 212h3v1h-3zM10 212h3v1h-3zM63 212h4v1h-4zM71 212h3v1h-3zM79 212h3v1h-3zM95 212h2v1h-2zM102 212h2v1h-2zM110 212h2v1h-2zM125 212h2v1h-2zM148 212h2v1h-2zM155 212h4v1h-4zM163 212h4v1h-4zM187 212h2v1h-2zM217 212h2v1h-2zM240 212h2v1h-2zM248 212h2v1h-2zM278 212h4v1h-4zM286 212h3v1h-3zM302 212h2v1h-2zM2 215h3v1h-3zM18 215h2v1h-2zM41 215h2v1h-2zM48 215h3v1h-3zM55 215h4v1h-4zM64 215h2v1h-2zM72 215h2v1h-2zM87 215h2v1h-2zM102 215h3v1h-3zM109 215h4v1h-4zM132 215h4v1h-4zM155 215h4v1h-4zM171 215h3v1h-3zM186 215h4v1h-4zM193 215h4v1h-4zM202 215h2v1h-2zM217 215h3v1h-3zM225 215h2v1h-2zM240 215h3v1h-3zM255 215h3v1h-3zM270 215h4v1h-4zM286 215h2v1h-2zM294 215h2v1h-2zM1 216h5v3h-5zM17 216h4v1h-4zM40 216h4v1h-4zM47 216h5v3h-5zM54 216h6v1h-6zM63 216h4v1h-4zM71 216h4v1h-4zM86 216h4v1h-4zM101 216h5v3h-5zM108 216h6v4h-6zM117 216h4v1h-4zM131 216h6v3h-6zM147 216h4v1h-4zM154 216h6v3h-6zM170 216h5v1h-5zM185 216h5v1h-5zM193 216h5v1h-5zM201 216h4v1h-4zM216 216h5v4h-5zM224 216h4v1h-4zM239 216h5v1h-5zM254 216h5v1h-5zM269 216h6v4h-6zM285 216h5v3h-5zM293 216h4v1h-4zM16 217h6v2h-6zM39 217h6v2h-6zM54 217h7v1h-7zM62 217h6v2h-6zM70 217h5v2h-5zM86 217h5v1h-5zM116 217h5v2h-5zM147 217h5v2h-5zM169 217h6v1h-6zM185 217h6v2h-6zM192 217h6v2h-6zM200 217h6v2h-6zM223 217h6v2h-6zM238 217h6v2h-6zM254 217h6v2h-6zM292 217h6v2h-6zM54 218h6v1h-6zM86 218h4v2h-4zM170 218h5v2h-5zM2 219h4v1h-4zM17 219h4v1h-4zM40 219h4v1h-4zM48 219h4v1h-4zM55 219h5v1h-5zM63 219h4v1h-4zM71 219h4v1h-4zM101 219h4v1h-4zM117 219h3v1h-3zM132 219h4v1h-4zM148 219h3v1h-3zM155 219h4v1h-4zM185 219h5v1h-5zM193 219h5v1h-5zM201 219h4v1h-4zM224 219h4v1h-4zM239 219h5v1h-5zM254 219h5v1h-5zM285 219h4v1h-4zM293 219h4v1h-4zM3 220h1v1h-1zM18 220h2v1h-2zM41 220h2v1h-2zM56 220h3v1h-3zM103 220h1v1h-1zM109 220h4v1h-4zM133 220h2v1h-2zM156 220h2v1h-2zM171 220h3v1h-3zM186 220h3v1h-3zM194 220h3v1h-3zM218 220h1v1h-1zM240 220h3v1h-3zM255 220h3v1h-3zM270 220h4v1h-4zM294 220h2v1h-2zM302 222h1v1h-1zM2 223h3v1h-3zM32 223h5v2h-5zM40 223h4v1h-4zM63 223h4v2h-4zM71 223h3v1h-3zM86 223h4v2h-4zM109 223h4v1h-4zM194 223h2v1h-2zM209 223h3v1h-3zM225 223h2v1h-2zM232 223h4v1h-4zM247 223h4v2h-4zM270 223h4v2h-4zM278 223h3v1h-3zM285 223h4v1h-4zM293 223h4v1h-4zM300 223h5v1h-5zM309 223h3v1h-3zM2 224h4v1h-4zM39 224h6v3h-6zM71 224h4v1h-4zM108 224h6v3h-6zM193 224h4v1h-4zM208 224h5v3h-5zM224 224h4v3h-4zM231 224h5v3h-5zM277 224h5v3h-5zM285 224h5v3h-5zM292 224h6v3h-6zM300 224h6v3h-6zM308 224h5v3h-5zM1 225h5v1h-5zM31 225h6v1h-6zM62 225h6v1h-6zM70 225h5v1h-5zM85 225h6v1h-6zM193 225h5v1h-5zM246 225h6v1h-6zM270 225h5v1h-5zM2 226h4v1h-4zM32 226h5v2h-5zM63 226h4v2h-4zM71 226h4v1h-4zM86 226h4v2h-4zM193 226h4v1h-4zM247 226h4v1h-4zM270 226h4v1h-4zM3 227h2v1h-2zM40 227h4v1h-4zM72 227h2v1h-2zM109 227h4v1h-4zM194 227h3v1h-3zM209 227h3v1h-3zM225 227h2v1h-2zM232 227h4v1h-4zM248 227h3v1h-3zM271 227h3v1h-3zM278 227h3v1h-3zM285 227h4v1h-4zM293 227h4v1h-4zM300 227h5v1h-5zM309 227h3v1h-3zM302 228h1v1h-1zM18 230h2v1h-2zM26 230h2v1h-2zM33 230h2v1h-2zM56 230h2v1h-2zM72 230h1v1h-1zM80 230h1v1h-1zM110 230h2v1h-2zM117 230h3v1h-3zM156 230h2v1h-2zM194 230h3v1h-3zM201 230h4v1h-4zM210 230h1v1h-1zM241 230h1v1h-1zM271 230h2v1h-2zM2 231h4v1h-4zM17 231h4v1h-4zM24 231h5v4h-5zM32 231h5v4h-5zM40 231h4v1h-4zM48 231h4v1h-4zM55 231h5v4h-5zM70 231h5v4h-5zM78 231h5v2h-5zM86 231h4v1h-4zM94 231h3v1h-3zM101 231h4v1h-4zM109 231h4v1h-4zM116 231h5v1h-5zM125 231h3v1h-3zM155 231h4v1h-4zM170 231h4v1h-4zM178 231h4v4h-4zM186 231h4v1h-4zM193 231h5v1h-5zM200 231h6v4h-6zM208 231h5v4h-5zM216 231h5v4h-5zM239 231h5v4h-5zM255 231h4v1h-4zM262 231h4v1h-4zM270 231h4v1h-4zM293 231h4v1h-4zM1 232h5v3h-5zM16 232h6v2h-6zM39 232h5v1h-5zM47 232h5v2h-5zM85 232h6v2h-6zM93 232h5v2h-5zM101 232h5v3h-5zM108 232h6v2h-6zM116 232h6v2h-6zM124 232h5v2h-5zM154 232h6v3h-6zM170 232h5v2h-5zM185 232h5v2h-5zM192 232h6v2h-6zM254 232h5v3h-5zM262 232h5v3h-5zM269 232h6v2h-6zM292 232h6v2h-6zM39 233h6v1h-6zM77 233h6v1h-6zM17 234h5v1h-5zM40 234h4v1h-4zM48 234h4v1h-4zM78 234h5v1h-5zM86 234h4v1h-4zM94 234h3v1h-3zM109 234h4v1h-4zM116 234h5v1h-5zM124 234h4v1h-4zM170 234h4v1h-4zM186 234h4v1h-4zM193 234h5v1h-5zM270 234h5v1h-5zM293 234h4v1h-4zM3 235h2v1h-2zM17 235h4v1h-4zM25 235h3v1h-3zM33 235h3v1h-3zM41 235h2v1h-2zM49 235h2v1h-2zM56 235h3v1h-3zM71 235h3v1h-3zM78 235h4v1h-4zM87 235h2v1h-2zM95 235h1v1h-1zM102 235h3v1h-3zM110 235h2v1h-2zM117 235h4v1h-4zM125 235h2v1h-2zM155 235h4v1h-4zM171 235h2v1h-2zM179 235h2v1h-2zM187 235h2v1h-2zM193 235h4v1h-4zM201 235h4v1h-4zM209 235h4v1h-4zM217 235h3v1h-3zM240 235h3v1h-3zM255 235h3v1h-3zM263 235h2v1h-2zM271 235h2v1h-2zM294 235h2v1h-2zM2 238h3v1h-3zM56 238h3v1h-3zM63 238h4v2h-4zM79 238h3v1h-3zM94 238h4v1h-4zM117 238h4v1h-4zM126 238h1v1h-1zM141 238h1v1h-1zM163 238h3v1h-3zM178 238h4v1h-4zM209 238h4v1h-4zM240 238h3v1h-3zM247 238h4v2h-4zM256 238h2v1h-2zM264 238h1v1h-1zM286 238h3v1h-3zM301 238h4v1h-4zM310 238h1v1h-1zM1 239h5v4h-5zM55 239h5v3h-5zM78 239h5v3h-5zM93 239h6v3h-6zM116 239h5v1h-5zM124 239h4v1h-4zM140 239h4v1h-4zM162 239h5v3h-5zM177 239h6v3h-6zM208 239h5v1h-5zM239 239h5v1h-5zM255 239h4v1h-4zM262 239h4v1h-4zM285 239h5v4h-5zM300 239h5v1h-5zM308 239h4v1h-4zM62 240h6v2h-6zM116 240h6v2h-6zM124 240h5v2h-5zM139 240h5v2h-5zM208 240h6v2h-6zM238 240h6v2h-6zM246 240h6v2h-6zM254 240h5v2h-5zM262 240h5v2h-5zM300 240h6v2h-6zM308 240h5v2h-5zM55 242h4v1h-4zM63 242h4v1h-4zM78 242h4v1h-4zM93 242h5v1h-5zM116 242h5v1h-5zM125 242h3v1h-3zM140 242h4v1h-4zM163 242h4v1h-4zM178 242h5v1h-5zM208 242h5v1h-5zM239 242h5v1h-5zM247 242h4v1h-4zM255 242h4v1h-4zM262 242h4v1h-4zM300 242h5v1h-5zM309 242h3v1h-3zM3 243h2v1h-2zM64 243h2v1h-2zM80 243h1v1h-1zM94 243h3v1h-3zM117 243h3v1h-3zM178 243h4v1h-4zM209 243h3v1h-3zM240 243h3v1h-3zM286 243h3v1h-3zM301 243h3v1h-3zM49 245h1v1h-1zM87 245h2v1h-2zM164 245h1v1h-1zM218 245h1v1h-1zM279 245h2v1h-2zM2 246h3v1h-3zM17 246h4v1h-4zM25 246h3v1h-3zM47 246h5v1h-5zM64 246h2v1h-2zM78 246h4v1h-4zM86 246h5v1h-5zM117 246h3v1h-3zM125 246h3v1h-3zM132 246h4v1h-4zM140 246h4v1h-4zM155 246h4v1h-4zM162 246h5v1h-5zM171 246h3v1h-3zM178 246h4v2h-4zM186 246h3v1h-3zM193 246h4v1h-4zM201 246h4v2h-4zM209 246h3v1h-3zM216 246h5v2h-5zM240 246h3v1h-3zM247 246h4v1h-4zM255 246h3v1h-3zM262 246h5v2h-5zM270 246h4v1h-4zM277 246h5v1h-5zM293 246h4v1h-4zM301 246h4v1h-4zM1 247h5v3h-5zM16 247h6v3h-6zM24 247h5v3h-5zM47 247h6v3h-6zM63 247h4v4h-4zM78 247h5v1h-5zM85 247h6v3h-6zM116 247h5v3h-5zM124 247h5v3h-5zM131 247h6v3h-6zM139 247h5v1h-5zM154 247h6v3h-6zM162 247h6v3h-6zM170 247h5v3h-5zM186 247h4v1h-4zM193 247h5v3h-5zM208 247h5v3h-5zM239 247h5v3h-5zM246 247h6v3h-6zM255 247h4v1h-4zM270 247h5v1h-5zM277 247h6v1h-6zM293 247h5v1h-5zM300 247h5v3h-5zM77 248h6v1h-6zM139 248h6v1h-6zM178 248h5v1h-5zM185 248h5v1h-5zM200 248h6v1h-6zM215 248h6v1h-6zM254 248h5v1h-5zM261 248h6v1h-6zM269 248h6v1h-6zM276 248h7v1h-7zM292 248h6v1h-6zM78 249h5v1h-5zM139 249h5v1h-5zM178 249h4v2h-4zM186 249h4v1h-4zM201 249h4v2h-4zM216 249h5v2h-5zM255 249h4v1h-4zM262 249h5v2h-5zM270 249h5v1h-5zM277 249h6v1h-6zM293 249h4v2h-4zM2 250h3v1h-3zM17 250h4v1h-4zM25 250h3v1h-3zM47 250h5v1h-5zM78 250h4v1h-4zM86 250h4v1h-4zM117 250h3v1h-3zM125 250h3v1h-3zM132 250h4v1h-4zM140 250h4v1h-4zM155 250h4v1h-4zM162 250h5v1h-5zM170 250h4v1h-4zM186 250h3v1h-3zM193 250h4v1h-4zM209 250h3v1h-3zM240 250h3v1h-3zM247 250h4v1h-4zM255 250h3v1h-3zM270 250h4v1h-4zM277 250h5v1h-5zM301 250h4v1h-4zM49 251h1v1h-1zM87 251h2v1h-2zM164 251h1v1h-1zM218 251h1v1h-1zM264 251h1v1h-1zM279 251h2v1h-2zM64 253h2v1h-2zM79 253h3v1h-3zM87 253h2v1h-2zM94 253h3v1h-3zM178 253h3v1h-3zM209 253h3v1h-3zM217 253h3v1h-3zM225 253h2v1h-2zM233 253h1v1h-1zM278 253h3v1h-3zM286 253h3v1h-3zM294 253h2v1h-2zM301 253h3v1h-3zM309 253h3v1h-3zM63 254h4v1h-4zM78 254h5v1h-5zM86 254h4v1h-4zM93 254h5v1h-5zM117 254h3v1h-3zM148 254h3v1h-3zM177 254h6v4h-6zM201 254h4v4h-4zM208 254h5v1h-5zM216 254h5v1h-5zM224 254h4v1h-4zM232 254h4v1h-4zM239 254h4v1h-4zM247 254h4v4h-4zM277 254h5v1h-5zM285 254h5v1h-5zM293 254h4v1h-4zM300 254h5v1h-5zM308 254h5v1h-5zM62 255h6v2h-6zM77 255h6v2h-6zM85 255h6v2h-6zM93 255h6v2h-6zM116 255h5v2h-5zM147 255h4v1h-4zM208 255h6v2h-6zM215 255h6v1h-6zM223 255h6v2h-6zM231 255h5v3h-5zM239 255h5v2h-5zM277 255h6v2h-6zM284 255h6v1h-6zM292 255h6v2h-6zM300 255h6v2h-6zM307 255h6v1h-6zM147 256h5v1h-5zM215 256h7v1h-7zM284 256h7v1h-7zM307 256h7v1h-7zM63 257h4v1h-4zM78 257h5v1h-5zM86 257h4v2h-4zM93 257h5v1h-5zM117 257h4v1h-4zM147 257h4v1h-4zM208 257h5v1h-5zM215 257h6v1h-6zM224 257h4v2h-4zM239 257h4v1h-4zM277 257h5v1h-5zM285 257h5v2h-5zM293 257h4v1h-4zM300 257h5v1h-5zM308 257h5v1h-5zM64 258h2v1h-2zM79 258h3v1h-3zM94 258h4v1h-4zM118 258h2v1h-2zM178 258h4v1h-4zM202 258h2v1h-2zM209 258h4v1h-4zM216 258h5v1h-5zM232 258h3v1h-3zM240 258h2v1h-2zM248 258h2v1h-2zM278 258h4v1h-4zM294 258h2v1h-2zM301 258h4v1h-4zM308 258h4v1h-4zM13 260h27v1h-27zM9 261h35v1h-35zM86 261h4v1h-4zM109 261h4v1h-4zM116 261h5v1h-5zM125 261h2v1h-2zM140 261h3v1h-3zM155 261h4v1h-4zM171 261h3v1h-3zM187 261h2v1h-2zM210 261h2v1h-2zM225 261h2v1h-2zM240 261h3v1h-3zM247 261h4v1h-4zM263 261h3v1h-3zM279 261h2v1h-2zM7 262h39v1h-39zM85 262h6v3h-6zM108 262h6v4h-6zM116 262h6v3h-6zM124 262h4v1h-4zM139 262h5v4h-5zM154 262h6v4h-6zM170 262h5v4h-5zM185 262h5v3h-5zM208 262h5v3h-5zM224 262h4v1h-4zM239 262h5v3h-5zM247 262h5v1h-5zM262 262h5v3h-5zM277 262h5v3h-5zM286 262h3v1h-3zM6 263h42v1h-42zM124 263h5v2h-5zM223 263h6v1h-6zM246 263h6v2h-6zM285 263h5v2h-5zM4 264h45v1h-45zM224 264h4v2h-4zM4 265h46v1h-46zM86 265h4v1h-4zM116 265h5v1h-5zM125 265h3v1h-3zM186 265h4v1h-4zM209 265h4v1h-4zM239 265h4v1h-4zM247 265h4v1h-4zM262 265h4v1h-4zM278 265h4v1h-4zM286 265h3v1h-3zM3 266h48v1h-48zM87 266h2v1h-2zM110 266h3v1h-3zM117 266h3v1h-3zM141 266h1v1h-1zM156 266h3v1h-3zM171 266h3v1h-3zM248 266h2v1h-2zM2 267h11v1h-11zM40 267h11v1h-11zM2 268h9v1h-9zM43 268h9v1h-9zM64 268h2v1h-2zM179 268h2v1h-2zM202 268h2v1h-2zM248 268h2v1h-2zM279 268h1v1h-1zM287 268h1v1h-1zM1 269h8v1h-8zM44 269h8v1h-8zM63 269h4v1h-4zM78 269h4v1h-4zM94 269h3v1h-3zM109 269h4v1h-4zM155 269h4v1h-4zM178 269h4v1h-4zM186 269h4v1h-4zM201 269h4v1h-4zM216 269h4v1h-4zM224 269h4v1h-4zM232 269h3v1h-3zM239 269h5v1h-5zM246 269h6v4h-6zM277 269h5v1h-5zM285 269h5v2h-5zM308 269h5v2h-5zM1 270h7v1h-7zM45 270h7v1h-7zM62 270h6v3h-6zM78 270h5v3h-5zM93 270h5v3h-5zM108 270h6v3h-6zM154 270h6v3h-6zM177 270h6v3h-6zM185 270h5v1h-5zM200 270h6v3h-6zM216 270h5v1h-5zM223 270h6v3h-6zM231 270h5v3h-5zM238 270h6v2h-6zM277 270h6v3h-6zM0 271h8v2h-8zM45 271h8v1h-8zM185 271h6v1h-6zM215 271h6v1h-6zM284 271h6v1h-6zM307 271h6v1h-6zM46 272h7v30h-7zM185 272h5v1h-5zM216 272h5v1h-5zM239 272h5v2h-5zM285 272h5v2h-5zM308 272h5v1h-5zM0 273h7v28h-7zM63 273h4v1h-4zM79 273h3v1h-3zM94 273h3v1h-3zM109 273h4v1h-4zM155 273h4v1h-4zM178 273h4v1h-4zM186 273h4v1h-4zM201 273h4v1h-4zM216 273h4v1h-4zM224 273h4v1h-4zM232 273h3v1h-3zM247 273h4v1h-4zM277 273h5v1h-5zM308 273h4v1h-4zM64 274h2v1h-2zM179 274h2v1h-2zM202 274h2v1h-2zM241 274h1v1h-1zM248 274h2v1h-2zM279 274h2v1h-2zM287 274h1v1h-1zM310 274h1v1h-1zM23 275h7v1h-7zM20 276h13v1h-13zM63 276h4v1h-4zM102 276h3v1h-3zM148 276h2v1h-2zM164 276h1v1h-1zM178 276h4v1h-4zM186 276h3v1h-3zM247 276h4v1h-4zM256 276h2v1h-2zM263 276h3v1h-3zM278 276h3v1h-3zM310 276h1v1h-1zM19 277h15v1h-15zM62 277h6v4h-6zM78 277h4v1h-4zM101 277h5v1h-5zM109 277h4v4h-4zM140 277h3v1h-3zM147 277h5v2h-5zM155 277h4v2h-4zM163 277h4v1h-4zM171 277h3v1h-3zM177 277h6v4h-6zM185 277h5v1h-5zM246 277h6v4h-6zM254 277h5v1h-5zM262 277h5v1h-5zM270 277h4v1h-4zM277 277h5v1h-5zM285 277h4v1h-4zM293 277h4v2h-4zM308 277h4v1h-4zM18 278h17v1h-17zM78 278h5v2h-5zM100 278h6v2h-6zM139 278h5v2h-5zM162 278h5v3h-5zM170 278h5v2h-5zM185 278h6v2h-6zM254 278h6v2h-6zM261 278h6v2h-6zM270 278h5v2h-5zM277 278h6v2h-6zM285 278h5v3h-5zM308 278h5v3h-5zM17 279h19v1h-19zM146 279h6v1h-6zM154 279h6v1h-6zM293 279h5v1h-5zM16 280h21v2h-21zM78 280h4v1h-4zM101 280h5v1h-5zM140 280h4v1h-4zM147 280h5v1h-5zM155 280h4v1h-4zM170 280h4v1h-4zM185 280h5v1h-5zM254 280h5v1h-5zM262 280h5v1h-5zM270 280h4v1h-4zM277 280h5v1h-5zM293 280h4v1h-4zM63 281h4v1h-4zM79 281h2v1h-2zM101 281h4v1h-4zM110 281h2v1h-2zM141 281h1v1h-1zM148 281h3v1h-3zM156 281h2v1h-2zM164 281h2v1h-2zM172 281h1v1h-1zM178 281h4v1h-4zM186 281h4v1h-4zM247 281h4v1h-4zM255 281h3v1h-3zM262 281h4v1h-4zM271 281h2v1h-2zM278 281h3v1h-3zM287 281h1v1h-1zM294 281h2v1h-2zM309 281h2v1h-2zM15 282h23v4h-23zM63 284h4v1h-4zM72 284h1v1h-1zM133 284h2v1h-2zM155 284h4v1h-4zM179 284h2v1h-2zM202 284h2v1h-2zM217 284h2v1h-2zM232 284h3v1h-3zM271 284h2v1h-2zM286 284h3v1h-3zM293 284h4v1h-4zM62 285h6v4h-6zM71 285h4v1h-4zM132 285h4v1h-4zM154 285h6v3h-6zM178 285h4v4h-4zM201 285h4v1h-4zM216 285h5v3h-5zM231 285h5v4h-5zM255 285h4v1h-4zM270 285h4v1h-4zM285 285h5v4h-5zM292 285h6v3h-6zM14 286h24v1h-24zM70 286h5v2h-5zM131 286h5v1h-5zM200 286h6v2h-6zM254 286h5v1h-5zM269 286h6v1h-6zM15 287h23v4h-23zM132 287h4v2h-4zM255 287h4v1h-4zM270 287h5v1h-5zM71 288h3v1h-3zM155 288h5v1h-5zM201 288h4v1h-4zM217 288h3v1h-3zM255 288h3v1h-3zM270 288h4v1h-4zM293 288h5v1h-5zM63 289h4v1h-4zM156 289h3v1h-3zM233 289h2v1h-2zM287 289h1v1h-1zM294 289h2v1h-2zM15 291h22v1h-22zM164 291h2v1h-2zM202 291h2v1h-2zM210 291h1v1h-1zM225 291h2v1h-2zM256 291h1v1h-1zM264 291h1v1h-1zM16 292h21v1h-21zM63 292h4v2h-4zM71 292h3v1h-3zM117 292h3v1h-3zM140 292h4v1h-4zM155 292h4v1h-4zM162 292h5v1h-5zM171 292h3v1h-3zM201 292h4v1h-4zM208 292h5v1h-5zM217 292h3v1h-3zM224 292h4v1h-4zM247 292h4v1h-4zM255 292h4v1h-4zM262 292h5v2h-5zM270 292h4v1h-4zM278 292h3v1h-3zM293 292h4v2h-4zM17 293h19v2h-19zM70 293h5v3h-5zM116 293h5v3h-5zM139 293h5v1h-5zM154 293h6v3h-6zM162 293h6v1h-6zM170 293h5v3h-5zM200 293h6v3h-6zM208 293h6v2h-6zM216 293h5v3h-5zM223 293h6v3h-6zM246 293h6v3h-6zM254 293h6v3h-6zM270 293h5v1h-5zM278 293h4v1h-4zM62 294h6v1h-6zM139 294h6v1h-6zM161 294h7v1h-7zM261 294h6v1h-6zM269 294h6v1h-6zM277 294h5v1h-5zM292 294h6v1h-6zM18 295h17v1h-17zM63 295h4v1h-4zM139 295h5v1h-5zM162 295h6v1h-6zM208 295h5v2h-5zM262 295h5v2h-5zM270 295h4v2h-4zM278 295h4v1h-4zM293 295h4v1h-4zM20 296h13v1h-13zM64 296h2v1h-2zM71 296h3v1h-3zM117 296h3v1h-3zM140 296h4v1h-4zM155 296h4v1h-4zM162 296h5v1h-5zM171 296h3v1h-3zM201 296h4v1h-4zM217 296h3v1h-3zM224 296h4v1h-4zM247 296h4v1h-4zM254 296h5v1h-5zM278 296h3v1h-3zM294 296h2v1h-2zM21 297h11v1h-11zM164 297h2v1h-2zM24 298h5v1h-5zM102 299h2v1h-2zM117 299h3v1h-3zM133 299h2v1h-2zM156 299h2v1h-2zM164 299h1v1h-1zM171 299h3v1h-3zM256 299h2v1h-2zM278 299h3v1h-3zM286 299h3v1h-3zM101 300h5v4h-5zM116 300h5v1h-5zM132 300h4v1h-4zM155 300h4v1h-4zM163 300h4v1h-4zM170 300h5v2h-5zM186 300h4v1h-4zM209 300h4v1h-4zM247 300h4v2h-4zM254 300h5v1h-5zM277 300h5v1h-5zM285 300h5v4h-5zM293 300h4v4h-4zM301 300h4v1h-4zM0 301h8v1h-8zM116 301h6v2h-6zM131 301h6v2h-6zM154 301h6v3h-6zM162 301h5v3h-5zM185 301h5v2h-5zM208 301h5v3h-5zM254 301h6v2h-6zM277 301h6v2h-6zM300 301h5v3h-5zM1 302h7v1h-7zM45 302h7v2h-7zM169 302h6v1h-6zM247 302h5v1h-5zM1 303h8v2h-8zM116 303h5v1h-5zM132 303h4v1h-4zM170 303h5v1h-5zM186 303h4v1h-4zM247 303h4v1h-4zM254 303h5v1h-5zM277 303h5v1h-5zM44 304h8v1h-8zM102 304h3v1h-3zM117 304h4v1h-4zM133 304h2v1h-2zM155 304h4v1h-4zM163 304h3v1h-3zM171 304h3v1h-3zM187 304h1v1h-1zM210 304h2v1h-2zM248 304h2v1h-2zM255 304h3v1h-3zM278 304h4v1h-4zM286 304h3v1h-3zM302 304h2v1h-2zM2 305h9v1h-9zM42 305h10v1h-10zM2 306h16v1h-16zM37 306h14v1h-14zM3 307h47v1h-47zM63 307h4v1h-4zM71 307h4v1h-4zM79 307h3v1h-3zM86 307h4v1h-4zM94 307h3v1h-3zM102 307h3v1h-3zM116 307h5v1h-5zM148 307h3v1h-3zM186 307h3v1h-3zM194 307h3v1h-3zM202 307h2v1h-2zM209 307h4v1h-4zM225 307h2v1h-2zM232 307h3v1h-3zM240 307h3v1h-3zM255 307h3v1h-3zM263 307h3v1h-3zM270 307h4v1h-4zM279 307h2v1h-2zM4 308h45v1h-45zM62 308h6v3h-6zM70 308h6v3h-6zM78 308h4v1h-4zM85 308h6v3h-6zM93 308h5v3h-5zM101 308h5v3h-5zM116 308h6v3h-6zM147 308h5v3h-5zM185 308h5v3h-5zM193 308h5v3h-5zM201 308h4v1h-4zM208 308h5v1h-5zM224 308h4v1h-4zM231 308h5v1h-5zM239 308h5v3h-5zM255 308h4v1h-4zM262 308h5v4h-5zM269 308h6v3h-6zM278 308h4v1h-4zM5 309h43v1h-43zM78 309h5v2h-5zM200 309h6v1h-6zM208 309h6v2h-6zM223 309h6v1h-6zM231 309h6v1h-6zM254 309h5v2h-5zM277 309h5v2h-5zM6 310h41v1h-41zM201 310h4v2h-4zM224 310h4v2h-4zM231 310h5v2h-5zM8 311h38v1h-38zM63 311h4v1h-4zM70 311h5v1h-5zM78 311h4v1h-4zM86 311h4v1h-4zM94 311h4v1h-4zM101 311h4v1h-4zM116 311h5v1h-5zM147 311h4v1h-4zM186 311h4v1h-4zM193 311h4v1h-4zM208 311h5v1h-5zM239 311h4v1h-4zM255 311h4v1h-4zM270 311h5v1h-5zM278 311h4v1h-4zM10 312h33v1h-33zM64 312h2v1h-2zM71 312h3v1h-3zM87 312h2v1h-2zM117 312h4v1h-4zM209 312h3v1h-3zM233 312h2v1h-2zM263 312h2v1h-2zM271 312h2v1h-2zM15 313h23v1h-23z";
+function igQrSvg(uid){
+  return '<svg xmlns="http://www.w3.org/2000/svg" width="346" height="346" viewBox="-16 -16 346 346" aria-hidden="true">'+
+    '<rect x="-16" y="-16" width="346" height="346" fill="#ffffff"/>'+
+    '<path d="'+IG_QR_PATH+'" fill="#000000"/></svg>';
+}
+Array.prototype.forEach.call(document.querySelectorAll("[data-ig-qr]"),function(el,i){
+  el.innerHTML=igQrSvg(i);
+});
+/* LINE QR 與品牌 LOGO 同樣單檔內嵌向量圖：公開站只同步 index.html 一個檔案，
+   外部圖檔在公開站不存在（404），手機上左上圓形 LOGO 與 LINE QR 會破圖；
+   內嵌後頁首、浮水印、頁尾、報告與報告 PNG 都不依賴外部圖檔。 */
+var LINE_QR_PATH="M388 27h69v1h-69zM62 27h69v1h-69zM59 28h75v1h-75zM385 28h75v1h-75zM166 29h10v1h-10zM314 29h10v1h-10zM195 29h10v1h-10zM299 29h10v1h-10zM383 29h79v1h-79zM344 29h9v1h-9zM57 29h79v1h-79zM210 29h10v2h-10zM381 30h83v1h-83zM55 30h83v1h-83zM380 31h85v1h-85zM54 31h85v1h-85zM379 32h87v1h-87zM53 32h87v1h-87zM378 33h89v1h-89zM52 33h89v1h-89zM377 34h91v1h-91zM51 34h91v1h-91zM376 35h93v1h-93zM50 35h93v1h-93zM49 36h95v1h-95zM375 36h95v1h-95zM195 30h11v8h-11zM313 30h11v8h-11zM165 30h11v8h-11zM299 30h11v8h-11zM210 31h11v7h-11zM343 30h11v9h-11zM374 37h97v2h-97zM48 37h97v2h-97zM166 38h10v1h-10zM210 38h10v1h-10zM314 38h10v1h-10zM195 38h10v1h-10zM299 38h10v1h-10zM315 39h8v1h-8zM345 39h7v1h-7zM196 39h8v1h-8zM300 39h8v1h-8zM167 39h8v1h-8zM211 39h8v1h-8zM47 39h99v2h-99zM373 39h99v2h-99zM46 41h101v1h-101zM372 41h101v1h-101zM127 42h20v1h-20zM46 42h20v1h-20zM372 42h20v1h-20zM453 42h20v1h-20zM226 43h7v1h-7zM330 43h7v1h-7zM271 43h7v1h-7zM197 43h7v1h-7zM372 43h18v1h-18zM455 43h18v1h-18zM300 43h8v1h-8zM46 43h18v1h-18zM129 43h18v1h-18zM211 43h8v1h-8zM225 44h10v1h-10zM269 44h10v1h-10zM329 44h10v1h-10zM210 44h10v1h-10zM456 44h18v1h-18zM195 44h10v1h-10zM299 44h10v1h-10zM371 44h18v1h-18zM130 44h18v1h-18zM45 44h18v1h-18zM457 45h17v1h-17zM45 45h17v1h-17zM131 45h17v1h-17zM371 45h17v1h-17zM371 46h16v2h-16zM45 46h16v2h-16zM132 46h16v2h-16zM458 46h16v2h-16zM459 48h15v3h-15zM133 48h15v4h-15zM210 45h11v8h-11zM195 45h11v8h-11zM328 45h11v8h-11zM224 45h11v8h-11zM269 45h11v8h-11zM299 45h11v8h-11zM45 48h15v5h-15zM225 53h10v1h-10zM269 53h10v1h-10zM329 53h10v1h-10zM210 53h10v1h-10zM195 53h10v1h-10zM299 53h10v1h-10zM330 54h7v1h-7zM271 54h7v1h-7zM301 54h6v1h-6zM227 54h6v1h-6zM212 54h6v1h-6zM197 54h6v1h-6zM409 56h27v1h-27zM83 56h27v1h-27zM80 57h33v1h-33zM406 57h33v1h-33zM315 58h8v1h-8zM256 58h8v1h-8zM181 58h8v1h-8zM344 58h9v1h-9zM285 58h8v1h-8zM404 58h37v1h-37zM241 58h8v1h-8zM78 58h37v1h-37zM270 58h8v1h-8zM330 58h8v1h-8zM284 59h10v1h-10zM314 59h10v1h-10zM403 59h39v1h-39zM240 59h10v1h-10zM77 59h39v1h-39zM402 60h41v2h-41zM76 60h41v2h-41zM401 62h43v2h-43zM75 62h43v2h-43zM75 64h44v1h-44zM401 64h44v2h-44zM254 59h11v9h-11zM328 59h11v9h-11zM343 59h11v9h-11zM180 59h11v9h-11zM269 59h11v9h-11zM239 60h11v8h-11zM313 60h11v8h-11zM284 60h11v8h-11zM284 68h10v1h-10zM329 68h10v1h-10zM314 68h10v1h-10zM255 68h9v1h-9zM240 68h10v1h-10zM270 68h9v1h-9zM344 68h9v1h-9zM181 68h9v1h-9zM300 73h9v1h-9zM255 73h9v1h-9zM329 73h9v1h-9zM270 73h9v1h-9zM314 73h9v1h-9zM181 73h9v1h-9zM314 74h10v1h-10zM299 74h10v1h-10zM299 75h11v7h-11zM313 75h11v7h-11zM254 74h11v9h-11zM328 74h11v9h-11zM180 74h11v9h-11zM269 74h11v9h-11zM314 82h10v1h-10zM299 82h10v2h-10zM255 83h9v1h-9zM329 83h9v1h-9zM270 83h9v1h-9zM314 83h9v1h-9zM181 83h9v1h-9zM255 88h9v1h-9zM329 88h9v1h-9zM270 88h9v1h-9zM166 88h9v1h-9zM344 88h9v1h-9zM181 88h9v1h-9zM210 88h10v2h-10zM314 88h10v2h-10zM400 66h45v25h-45zM74 65h45v28h-45zM401 91h44v2h-44zM401 93h43v2h-43zM75 93h43v3h-43zM402 95h42v1h-42zM210 90h11v7h-11zM313 90h11v7h-11zM402 96h41v1h-41zM76 96h41v1h-41zM254 89h11v9h-11zM328 89h11v9h-11zM343 89h11v9h-11zM180 89h11v9h-11zM165 89h11v9h-11zM269 89h11v9h-11zM210 97h10v1h-10zM314 97h10v1h-10zM403 97h39v1h-39zM77 97h39v1h-39zM211 98h8v1h-8zM255 98h9v1h-9zM329 98h9v1h-9zM270 98h9v1h-9zM314 98h9v1h-9zM404 98h37v1h-37zM166 98h9v1h-9zM344 98h9v1h-9zM78 98h37v1h-37zM181 98h9v1h-9zM405 99h35v1h-35zM79 99h35v1h-35zM82 100h29v1h-29zM408 100h29v1h-29zM225 103h10v1h-10zM166 103h10v1h-10zM314 103h10v1h-10zM195 103h10v1h-10zM255 103h9v1h-9zM240 103h10v1h-10zM344 103h9v1h-9zM134 52h14v53h-14zM45 53h14v52h-14zM210 103h10v2h-10zM460 51h14v55h-14zM371 48h15v61h-15zM133 105h15v4h-15zM45 105h15v4h-15zM459 106h15v3h-15zM371 109h16v2h-16zM45 109h16v2h-16zM132 109h16v2h-16zM458 109h16v2h-16zM195 104h11v8h-11zM239 104h11v8h-11zM313 104h11v8h-11zM224 104h11v8h-11zM210 105h11v7h-11zM457 111h17v1h-17zM45 111h17v1h-17zM131 111h17v1h-17zM371 111h17v1h-17zM254 104h11v9h-11zM343 104h11v9h-11zM165 104h11v9h-11zM225 112h10v1h-10zM456 112h18v1h-18zM210 112h10v1h-10zM314 112h10v1h-10zM195 112h10v1h-10zM371 112h18v1h-18zM240 112h10v1h-10zM130 112h18v1h-18zM45 112h18v1h-18zM315 113h8v1h-8zM344 113h9v1h-9zM255 113h9v1h-9zM45 113h19v1h-19zM455 113h19v1h-19zM372 113h18v1h-18zM196 113h8v1h-8zM129 113h19v1h-19zM241 113h8v1h-8zM226 113h8v1h-8zM167 113h8v1h-8zM211 113h8v1h-8zM127 114h20v1h-20zM46 114h20v1h-20zM372 114h20v1h-20zM453 114h20v1h-20zM372 115h23v1h-23zM124 115h23v1h-23zM450 115h23v1h-23zM46 115h23v1h-23zM373 116h99v2h-99zM47 116h99v2h-99zM284 118h10v1h-10zM225 118h10v1h-10zM166 118h10v1h-10zM314 118h10v1h-10zM195 118h10v1h-10zM374 118h98v1h-98zM255 118h10v1h-10zM48 118h97v2h-97zM374 119h97v1h-97zM49 120h95v1h-95zM375 120h95v1h-95zM376 121h93v1h-93zM50 121h93v1h-93zM51 122h92v1h-92zM377 122h92v1h-92zM377 123h91v1h-91zM51 123h91v1h-91zM53 124h88v1h-88zM378 124h89v1h-89zM54 125h85v1h-85zM380 125h85v1h-85zM195 119h11v8h-11zM313 119h11v8h-11zM224 119h11v8h-11zM284 119h11v8h-11zM165 119h11v8h-11zM381 126h83v1h-83zM55 126h83v1h-83zM343 118h11v10h-11zM254 119h11v9h-11zM284 127h10v1h-10zM225 127h10v1h-10zM166 127h10v1h-10zM314 127h10v1h-10zM383 127h80v1h-80zM195 127h10v1h-10zM57 127h79v1h-79zM315 128h8v1h-8zM345 128h7v1h-7zM286 128h7v1h-7zM256 128h7v1h-7zM197 128h7v1h-7zM167 128h7v1h-7zM385 128h76v1h-76zM59 128h75v1h-75zM226 128h8v1h-8zM387 129h71v1h-71zM61 129h71v1h-71zM271 132h7v1h-7zM182 132h7v1h-7zM256 132h7v1h-7zM226 132h8v1h-8zM211 132h8v1h-8zM225 133h10v1h-10zM269 133h10v1h-10zM210 133h10v1h-10zM210 134h11v7h-11zM254 133h11v9h-11zM180 133h11v9h-11zM224 134h11v8h-11zM269 134h11v8h-11zM210 141h10v2h-10zM225 142h10v1h-10zM269 142h10v1h-10zM255 142h10v1h-10zM181 142h9v1h-9zM152 147h8v1h-8zM315 147h8v1h-8zM344 147h9v1h-9zM122 147h8v1h-8zM285 147h8v1h-8zM92 147h9v1h-9zM329 147h9v1h-9zM404 147h8v1h-8zM63 147h8v1h-8zM196 147h8v1h-8zM107 147h9v1h-9zM137 147h8v1h-8zM240 147h9v1h-9zM389 147h8v1h-8zM226 147h8v1h-8zM77 147h9v1h-9zM463 147h8v1h-8zM181 147h9v1h-9zM284 148h10v1h-10zM225 148h10v1h-10zM388 148h10v1h-10zM121 148h10v1h-10zM151 148h10v1h-10zM62 148h10v1h-10zM195 148h10v1h-10zM136 148h10v1h-10zM314 148h10v1h-10zM403 148h10v1h-10zM462 148h10v1h-10zM387 149h11v1h-11zM136 149h11v1h-11zM387 150h12v5h-12zM313 149h11v7h-11zM462 149h11v7h-11zM135 150h12v6h-12zM387 155h11v1h-11zM91 148h11v9h-11zM76 148h11v9h-11zM239 148h11v9h-11zM328 148h11v9h-11zM343 148h11v9h-11zM180 148h11v9h-11zM106 148h11v9h-11zM150 149h11v8h-11zM195 149h11v8h-11zM284 149h11v8h-11zM402 149h11v8h-11zM61 149h11v8h-11zM121 149h11v8h-11zM224 149h11v8h-11zM314 156h10v2h-10zM388 156h10v2h-10zM462 156h10v2h-10zM136 156h10v2h-10zM284 157h10v1h-10zM225 157h10v1h-10zM403 157h10v1h-10zM121 157h10v1h-10zM151 157h10v1h-10zM92 157h9v1h-9zM62 157h10v1h-10zM195 157h10v1h-10zM240 157h10v1h-10zM329 157h9v1h-9zM107 157h9v1h-9zM344 157h9v1h-9zM77 157h9v1h-9zM181 157h9v1h-9zM211 162h9v1h-9zM122 162h9v1h-9zM359 162h9v1h-9zM300 162h9v1h-9zM255 162h9v1h-9zM196 162h9v1h-9zM270 162h9v1h-9zM225 162h9v1h-9zM418 162h9v1h-9zM463 162h9v1h-9zM107 162h9v1h-9zM151 162h9v1h-9zM48 162h9v1h-9zM240 162h9v1h-9zM285 162h9v1h-9zM403 162h9v1h-9zM77 162h9v1h-9zM181 162h9v1h-9zM225 163h10v1h-10zM210 163h10v1h-10zM121 163h10v1h-10zM151 163h10v1h-10zM403 163h10v1h-10zM462 163h10v1h-10zM299 163h10v1h-10zM47 163h10v1h-10zM150 164h11v7h-11zM210 164h11v7h-11zM462 164h11v7h-11zM46 164h12v7h-12zM224 164h11v7h-11zM121 164h11v7h-11zM299 164h11v7h-11zM254 163h11v9h-11zM195 163h11v9h-11zM76 163h11v9h-11zM239 163h11v9h-11zM417 163h11v9h-11zM269 163h11v9h-11zM180 163h11v9h-11zM284 163h11v9h-11zM358 163h11v9h-11zM106 163h11v9h-11zM402 164h11v8h-11zM121 171h10v1h-10zM151 171h10v1h-10zM225 171h10v2h-10zM210 171h10v2h-10zM462 171h10v2h-10zM299 171h10v2h-10zM47 171h10v2h-10zM122 172h9v1h-9zM359 172h9v1h-9zM255 172h9v1h-9zM196 172h9v1h-9zM270 172h9v1h-9zM418 172h9v1h-9zM107 172h9v1h-9zM151 172h9v1h-9zM240 172h9v1h-9zM403 172h9v1h-9zM285 172h9v1h-9zM77 172h9v1h-9zM181 172h9v1h-9zM359 177h9v1h-9zM403 177h10v1h-10zM255 177h9v1h-9zM270 177h9v1h-9zM373 177h10v1h-10zM433 177h9v1h-9zM418 177h9v1h-9zM166 177h9v1h-9zM107 177h9v1h-9zM344 177h9v1h-9zM77 177h9v1h-9zM136 177h10v2h-10zM47 177h10v2h-10zM299 177h10v2h-10zM135 179h12v6h-12zM46 179h12v6h-12zM373 178h11v8h-11zM402 178h11v8h-11zM299 179h11v7h-11zM47 185h11v1h-11zM136 185h11v1h-11zM254 178h11v9h-11zM76 178h11v9h-11zM432 178h11v9h-11zM269 178h11v9h-11zM343 178h11v9h-11zM417 178h11v9h-11zM165 178h11v9h-11zM358 178h11v9h-11zM106 178h11v9h-11zM403 186h10v1h-10zM136 186h10v1h-10zM47 186h10v1h-10zM299 186h10v1h-10zM373 186h10v1h-10zM344 187h9v1h-9zM359 187h9v1h-9zM255 187h9v1h-9zM374 187h8v1h-8zM270 187h9v1h-9zM433 187h9v1h-9zM404 187h8v1h-8zM418 187h9v1h-9zM166 187h9v1h-9zM137 187h8v1h-8zM107 187h9v1h-9zM300 187h8v1h-8zM77 187h9v1h-9zM48 187h8v1h-8zM269 192h10v1h-10zM418 192h10v1h-10zM121 192h10v1h-10zM151 192h10v1h-10zM92 192h9v1h-9zM62 192h10v1h-10zM106 192h10v1h-10zM195 192h10v1h-10zM77 192h10v1h-10zM240 192h10v1h-10zM314 192h10v1h-10zM358 192h10v1h-10zM373 192h10v1h-10zM447 192h10v1h-10zM255 192h10v1h-10zM210 192h10v2h-10zM150 193h11v8h-11zM195 193h11v8h-11zM76 193h11v8h-11zM239 193h11v8h-11zM373 193h11v8h-11zM417 193h11v8h-11zM269 193h11v8h-11zM447 193h11v8h-11zM313 193h11v8h-11zM61 193h11v8h-11zM121 193h11v8h-11zM358 193h11v8h-11zM106 193h11v8h-11zM210 194h11v7h-11zM91 193h11v9h-11zM254 193h11v9h-11zM269 201h10v1h-10zM418 201h10v1h-10zM210 201h10v1h-10zM121 201h10v1h-10zM151 201h10v1h-10zM62 201h10v1h-10zM106 201h10v1h-10zM195 201h10v1h-10zM314 201h10v1h-10zM77 201h10v1h-10zM240 201h10v1h-10zM358 201h10v1h-10zM373 201h10v1h-10zM447 201h10v1h-10zM152 202h8v1h-8zM315 202h8v1h-8zM448 202h8v1h-8zM78 202h7v1h-7zM271 202h7v1h-7zM122 202h8v1h-8zM211 202h8v1h-8zM256 202h7v1h-7zM419 202h7v1h-7zM197 202h7v1h-7zM360 202h7v1h-7zM241 202h7v1h-7zM93 202h7v1h-7zM63 202h8v1h-8zM374 202h8v1h-8zM108 202h7v1h-7zM152 206h8v1h-8zM448 206h8v1h-8zM122 206h8v1h-8zM167 206h7v1h-7zM360 206h7v1h-7zM93 206h7v1h-7zM63 206h8v1h-8zM389 206h8v1h-8zM137 206h8v1h-8zM463 206h8v1h-8zM108 206h7v1h-7zM166 207h10v1h-10zM121 207h10v1h-10zM151 207h10v1h-10zM62 207h10v1h-10zM106 207h10v1h-10zM358 207h10v1h-10zM447 207h10v1h-10zM388 207h10v2h-10zM462 207h10v2h-10zM136 207h10v2h-10zM387 209h12v6h-12zM135 209h12v6h-12zM462 209h11v6h-11zM91 207h11v9h-11zM150 208h11v8h-11zM447 208h11v8h-11zM61 208h11v8h-11zM121 208h11v8h-11zM165 208h11v8h-11zM358 208h11v8h-11zM106 208h11v8h-11zM388 215h10v2h-10zM462 215h10v2h-10zM136 215h10v2h-10zM166 216h10v1h-10zM121 216h10v1h-10zM151 216h10v1h-10zM62 216h10v1h-10zM106 216h10v1h-10zM358 216h10v1h-10zM91 216h10v1h-10zM447 216h10v1h-10zM230 218h10v1h-10zM279 218h9v1h-9zM249 218h9v1h-9zM193 218h9v1h-9zM297 218h30v1h-30zM248 219h10v1h-10zM230 219h11v1h-11zM248 220h11v1h-11zM359 221h9v1h-9zM374 221h8v1h-8zM404 221h8v1h-8zM248 221h12v1h-12zM418 221h9v1h-9zM107 221h9v1h-9zM344 221h9v1h-9zM403 222h10v1h-10zM373 222h10v1h-10zM248 222h13v2h-13zM248 224h14v1h-14zM248 225h15v1h-15zM296 219h32v9h-32zM248 226h16v2h-16zM248 228h17v1h-17zM296 228h31v1h-31zM296 229h30v1h-30zM343 222h11v9h-11zM417 222h11v9h-11zM358 222h11v9h-11zM106 222h11v9h-11zM373 223h11v8h-11zM402 223h11v8h-11zM248 229h18v2h-18zM403 231h10v1h-10zM248 231h19v1h-19zM106 231h10v1h-10zM358 231h10v1h-10zM373 231h10v1h-10zM418 231h9v1h-9zM344 231h9v1h-9zM248 232h20v1h-20zM248 233h21v2h-21zM248 235h22v1h-22zM296 230h11v7h-11zM122 236h9v1h-9zM248 236h23v1h-23zM374 236h9v1h-9zM62 236h9v1h-9zM389 236h8v1h-8zM137 236h8v1h-8zM107 236h9v1h-9zM48 236h9v1h-9zM388 237h10v1h-10zM121 237h10v1h-10zM62 237h10v1h-10zM136 237h10v1h-10zM47 237h10v1h-10zM373 237h10v1h-10zM296 237h31v1h-31zM248 237h24v2h-24zM387 238h11v1h-11zM259 239h14v1h-14zM260 240h14v1h-14zM261 241h14v1h-14zM262 242h13v1h-13zM387 239h12v5h-12zM262 243h14v1h-14zM278 219h11v26h-11zM135 238h12v7h-12zM46 238h12v7h-12zM387 244h11v1h-11zM263 244h14v1h-14zM106 237h11v9h-11zM373 238h11v8h-11zM296 238h32v8h-32zM61 238h11v8h-11zM121 238h11v8h-11zM264 245h25v1h-25zM388 245h10v2h-10zM136 245h10v2h-10zM47 245h10v2h-10zM121 246h10v1h-10zM62 246h10v1h-10zM374 246h9v1h-9zM296 246h31v1h-31zM107 246h9v1h-9zM265 246h24v2h-24zM266 248h23v1h-23zM267 249h22v2h-22zM268 251h21v1h-21zM359 251h9v1h-9zM121 251h10v1h-10zM92 251h9v1h-9zM62 251h10v1h-10zM373 251h10v1h-10zM418 251h9v1h-9zM166 251h9v1h-9zM403 251h9v1h-9zM344 251h9v1h-9zM448 251h9v1h-9zM269 252h20v1h-20zM192 219h10v35h-10zM296 247h11v8h-11zM270 253h19v2h-19zM192 254h11v1h-11zM296 255h31v1h-31zM271 255h18v1h-18zM272 256h17v1h-17zM273 257h16v2h-16zM373 252h11v8h-11zM447 252h11v8h-11zM61 252h11v8h-11zM121 252h11v8h-11zM402 252h11v8h-11zM274 259h15v1h-15zM91 252h11v9h-11zM417 252h11v9h-11zM343 252h11v9h-11zM165 252h11v9h-11zM358 252h11v9h-11zM403 260h10v1h-10zM121 260h10v1h-10zM62 260h10v1h-10zM373 260h10v1h-10zM447 260h10v1h-10zM275 260h14v1h-14zM122 261h9v1h-9zM359 261h9v1h-9zM92 261h9v1h-9zM62 261h9v1h-9zM374 261h9v1h-9zM166 261h9v1h-9zM418 261h9v1h-9zM403 261h9v1h-9zM344 261h9v1h-9zM448 261h9v1h-9zM276 261h13v2h-13zM229 220h12v44h-12zM296 256h32v8h-32zM277 263h12v1h-12zM248 239h10v26h-10zM192 255h31v10h-31zM278 264h11v1h-11zM296 264h31v1h-31zM230 264h11v1h-11zM279 265h9v1h-9zM297 265h29v1h-29zM249 265h9v1h-9zM194 265h28v1h-28zM231 265h9v1h-9zM166 266h10v1h-10zM121 266h10v1h-10zM151 266h10v1h-10zM62 266h10v1h-10zM106 266h10v1h-10zM373 266h10v1h-10zM433 266h9v1h-9zM418 266h9v1h-9zM447 266h10v1h-10zM388 266h10v2h-10zM462 266h10v2h-10zM136 266h10v2h-10zM47 266h10v2h-10zM387 268h11v1h-11zM135 268h12v6h-12zM46 268h12v6h-12zM387 269h12v5h-12zM150 267h11v8h-11zM373 267h11v8h-11zM447 267h11v8h-11zM61 267h11v8h-11zM121 267h11v8h-11zM462 268h11v7h-11zM47 274h11v1h-11zM387 274h11v1h-11zM136 274h11v1h-11zM432 267h11v9h-11zM417 267h11v9h-11zM165 267h11v9h-11zM106 267h11v9h-11zM388 275h10v1h-10zM462 275h10v1h-10zM121 275h10v1h-10zM151 275h10v1h-10zM62 275h10v1h-10zM136 275h10v1h-10zM47 275h10v1h-10zM373 275h10v1h-10zM447 275h10v1h-10zM152 276h8v1h-8zM448 276h8v1h-8zM122 276h8v1h-8zM463 276h8v1h-8zM433 276h9v1h-9zM63 276h8v1h-8zM389 276h8v1h-8zM137 276h8v1h-8zM374 276h8v1h-8zM419 276h8v1h-8zM107 276h8v1h-8zM167 276h8v1h-8zM48 276h8v1h-8zM180 281h10v1h-10zM269 281h10v1h-10zM166 281h10v1h-10zM418 281h10v1h-10zM403 281h10v1h-10zM121 281h10v1h-10zM314 281h10v1h-10zM62 281h10v1h-10zM358 281h10v1h-10zM77 281h10v1h-10zM447 281h10v1h-10zM255 281h10v1h-10zM388 281h10v2h-10zM462 281h10v2h-10zM47 281h10v2h-10zM387 283h12v6h-12zM46 283h12v6h-12zM462 283h11v6h-11zM76 282h11v8h-11zM417 282h11v8h-11zM447 282h11v8h-11zM313 282h11v8h-11zM402 282h11v8h-11zM61 282h11v8h-11zM121 282h11v8h-11zM165 282h11v8h-11zM358 282h11v8h-11zM269 282h11v8h-11zM47 289h11v1h-11zM343 281h11v10h-11zM254 282h11v9h-11zM180 282h11v9h-11zM388 289h10v2h-10zM462 289h10v2h-10zM269 290h10v1h-10zM166 290h10v1h-10zM418 290h10v1h-10zM403 290h10v1h-10zM121 290h10v1h-10zM314 290h10v1h-10zM62 290h10v1h-10zM358 290h10v1h-10zM47 290h10v1h-10zM77 290h10v1h-10zM447 290h10v1h-10zM315 291h8v1h-8zM345 291h7v1h-7zM449 291h7v1h-7zM78 291h7v1h-7zM271 291h7v1h-7zM122 291h8v1h-8zM182 291h7v1h-7zM256 291h7v1h-7zM419 291h7v1h-7zM167 291h7v1h-7zM360 291h7v1h-7zM404 291h8v1h-8zM63 291h8v1h-8zM389 291h8v1h-8zM463 291h8v1h-8zM48 291h8v1h-8zM286 295h7v1h-7zM330 295h7v1h-7zM78 295h7v1h-7zM271 295h7v1h-7zM182 295h7v1h-7zM434 295h7v1h-7zM256 295h7v1h-7zM419 295h7v1h-7zM48 295h8v1h-8zM137 295h8v1h-8zM374 295h8v1h-8zM241 295h7v1h-7zM284 296h10v1h-10zM269 296h10v1h-10zM329 296h10v1h-10zM418 296h10v1h-10zM47 296h10v1h-10zM240 296h10v1h-10zM77 296h10v1h-10zM373 296h10v1h-10zM432 296h10v1h-10zM136 296h10v2h-10zM47 297h11v1h-11zM135 298h12v6h-12zM46 298h12v6h-12zM254 296h11v9h-11zM180 296h11v9h-11zM328 297h11v8h-11zM76 297h11v8h-11zM239 297h11v8h-11zM432 297h11v8h-11zM373 297h11v8h-11zM417 297h11v8h-11zM284 297h11v8h-11zM269 297h11v8h-11zM136 304h10v2h-10zM47 304h10v2h-10zM284 305h10v1h-10zM269 305h10v1h-10zM329 305h10v1h-10zM418 305h10v1h-10zM255 305h9v1h-9zM240 305h10v1h-10zM77 305h10v1h-10zM373 305h10v1h-10zM433 305h9v1h-9zM181 305h9v1h-9zM152 310h8v1h-8zM181 310h9v1h-9zM92 310h9v1h-9zM255 310h9v1h-9zM196 310h9v1h-9zM329 310h9v1h-9zM270 310h9v1h-9zM374 310h8v1h-8zM404 310h8v1h-8zM418 310h9v1h-9zM107 310h9v1h-9zM240 310h9v1h-9zM344 310h9v1h-9zM448 310h9v1h-9zM226 310h8v1h-8zM77 310h9v1h-9zM463 310h8v1h-8zM48 310h8v1h-8zM225 311h10v1h-10zM403 311h10v1h-10zM151 311h10v1h-10zM462 311h10v1h-10zM195 311h10v1h-10zM47 311h10v1h-10zM373 311h10v1h-10zM447 311h10v1h-10zM47 312h11v1h-11zM462 312h11v7h-11zM46 313h12v6h-12zM91 311h11v9h-11zM254 311h11v9h-11zM76 311h11v9h-11zM239 311h11v9h-11zM328 311h11v9h-11zM269 311h11v9h-11zM343 311h11v9h-11zM180 311h11v9h-11zM417 311h11v9h-11zM106 311h11v9h-11zM150 312h11v8h-11zM195 312h11v8h-11zM373 312h11v8h-11zM447 312h11v8h-11zM402 312h11v8h-11zM224 312h11v8h-11zM462 319h10v2h-10zM47 319h10v2h-10zM225 320h10v1h-10zM403 320h10v1h-10zM151 320h10v1h-10zM92 320h9v1h-9zM255 320h9v1h-9zM196 320h9v1h-9zM270 320h9v1h-9zM329 320h9v1h-9zM373 320h10v1h-10zM418 320h9v1h-9zM107 320h9v1h-9zM240 320h9v1h-9zM344 320h9v1h-9zM447 320h10v1h-10zM77 320h9v1h-9zM181 320h9v1h-9zM359 325h9v1h-9zM92 325h9v1h-9zM196 325h9v1h-9zM270 325h9v1h-9zM329 325h9v1h-9zM374 325h9v1h-9zM166 325h9v1h-9zM403 325h9v1h-9zM344 325h9v1h-9zM285 325h9v1h-9zM181 325h9v1h-9zM388 325h10v2h-10zM136 325h10v2h-10zM47 325h10v2h-10zM299 325h10v2h-10zM403 326h10v1h-10zM373 326h10v1h-10zM387 327h11v1h-11zM387 328h12v5h-12zM373 327h11v7h-11zM135 327h12v7h-12zM46 327h12v7h-12zM402 327h11v7h-11zM299 327h11v7h-11zM387 333h11v1h-11zM91 326h11v9h-11zM195 326h11v9h-11zM328 326h11v9h-11zM343 326h11v9h-11zM180 326h11v9h-11zM284 326h11v9h-11zM165 326h11v9h-11zM358 326h11v9h-11zM269 326h11v9h-11zM403 334h10v1h-10zM373 334h10v1h-10zM388 334h10v2h-10zM136 334h10v2h-10zM47 334h10v2h-10zM299 334h10v2h-10zM359 335h9v1h-9zM92 335h9v1h-9zM196 335h9v1h-9zM270 335h9v1h-9zM329 335h9v1h-9zM374 335h9v1h-9zM166 335h9v1h-9zM403 335h9v1h-9zM344 335h9v1h-9zM285 335h9v1h-9zM181 335h9v1h-9zM284 340h10v1h-10zM225 340h10v1h-10zM403 340h10v1h-10zM270 340h9v1h-9zM418 340h9v1h-9zM166 340h9v1h-9zM240 340h9v1h-9zM344 340h9v1h-9zM462 340h10v2h-10zM210 340h10v2h-10zM314 340h10v2h-10zM402 341h11v8h-11zM224 341h11v8h-11zM284 341h11v8h-11zM210 342h11v7h-11zM313 342h11v7h-11zM462 342h11v7h-11zM239 341h11v9h-11zM417 341h11v9h-11zM343 341h11v9h-11zM165 341h11v9h-11zM269 341h11v9h-11zM284 349h10v1h-10zM225 349h10v1h-10zM462 349h10v1h-10zM210 349h10v1h-10zM403 349h10v1h-10zM314 349h10v1h-10zM315 350h8v1h-8zM270 350h9v1h-9zM404 350h8v1h-8zM418 350h9v1h-9zM166 350h9v1h-9zM240 350h9v1h-9zM344 350h9v1h-9zM285 350h9v1h-9zM226 350h8v1h-8zM463 350h8v1h-8zM211 350h8v1h-8zM62 353h69v1h-69zM59 354h75v1h-75zM284 355h10v1h-10zM225 355h10v1h-10zM269 355h10v1h-10zM166 355h10v1h-10zM329 355h10v1h-10zM403 355h10v1h-10zM314 355h10v1h-10zM255 355h9v1h-9zM373 355h10v1h-10zM344 355h9v1h-9zM447 355h10v1h-10zM57 355h79v1h-79zM181 355h9v1h-9zM55 356h83v1h-83zM54 357h85v1h-85zM53 358h87v1h-87zM52 359h90v1h-90zM51 360h91v1h-91zM50 361h93v1h-93zM49 362h95v1h-95zM328 356h11v8h-11zM373 356h11v8h-11zM447 356h11v8h-11zM313 356h11v8h-11zM402 356h11v8h-11zM224 356h11v8h-11zM284 356h11v8h-11zM165 356h11v8h-11zM254 356h11v9h-11zM343 356h11v9h-11zM180 356h11v9h-11zM269 356h11v9h-11zM48 363h97v2h-97zM284 364h10v1h-10zM225 364h10v1h-10zM166 364h10v1h-10zM329 364h10v1h-10zM403 364h10v1h-10zM314 364h10v1h-10zM373 364h10v1h-10zM447 364h10v1h-10zM315 365h8v1h-8zM345 365h7v1h-7zM448 365h8v1h-8zM182 365h7v1h-7zM285 365h8v1h-8zM256 365h7v1h-7zM404 365h8v1h-8zM330 365h8v1h-8zM374 365h8v1h-8zM226 365h8v1h-8zM270 365h8v1h-8zM167 365h8v1h-8zM47 365h99v2h-99zM46 367h101v1h-101zM127 368h20v1h-20zM46 368h20v1h-20zM464 369h7v1h-7zM345 369h7v1h-7zM286 369h7v1h-7zM330 369h7v1h-7zM212 369h7v1h-7zM256 369h7v1h-7zM404 369h7v1h-7zM167 369h7v1h-7zM419 369h7v1h-7zM46 369h18v1h-18zM129 369h18v1h-18zM241 369h7v1h-7zM284 370h10v1h-10zM418 370h10v1h-10zM166 370h10v1h-10zM210 370h10v1h-10zM329 370h10v1h-10zM403 370h10v1h-10zM240 370h10v1h-10zM130 370h18v1h-18zM45 370h18v1h-18zM462 370h10v2h-10zM45 371h17v1h-17zM131 371h17v1h-17zM45 372h16v2h-16zM132 372h16v2h-16zM462 372h11v6h-11zM133 374h15v4h-15zM45 374h15v4h-15zM254 370h11v9h-11zM210 371h11v8h-11zM328 371h11v8h-11zM239 371h11v8h-11zM417 371h11v8h-11zM284 371h11v8h-11zM165 371h11v8h-11zM402 371h11v8h-11zM343 370h11v10h-11zM462 378h10v2h-10zM284 379h10v1h-10zM418 379h10v1h-10zM166 379h10v1h-10zM210 379h10v1h-10zM329 379h10v1h-10zM403 379h10v1h-10zM240 379h10v1h-10zM255 379h10v1h-10zM257 380h5v1h-5zM331 380h5v1h-5zM405 380h6v1h-6zM242 380h6v1h-6zM465 380h5v1h-5zM420 380h6v1h-6zM212 380h6v1h-6zM346 380h5v1h-5zM287 380h5v1h-5zM168 380h5v1h-5zM83 382h27v1h-27zM80 383h33v1h-33zM315 384h8v1h-8zM448 384h8v1h-8zM419 384h8v1h-8zM344 384h9v1h-9zM374 384h8v1h-8zM404 384h8v1h-8zM359 384h8v1h-8zM389 384h8v1h-8zM433 384h8v1h-8zM241 384h8v1h-8zM78 384h37v1h-37zM226 384h8v1h-8zM167 384h8v1h-8zM181 384h9v1h-9zM225 385h10v1h-10zM388 385h10v1h-10zM403 385h10v1h-10zM314 385h10v1h-10zM240 385h10v1h-10zM77 385h39v1h-39zM373 385h10v1h-10zM447 385h10v1h-10zM387 386h11v1h-11zM76 386h41v2h-41zM75 388h43v2h-43zM75 390h44v1h-44zM387 387h12v6h-12zM432 385h11v9h-11zM343 385h11v9h-11zM180 385h11v9h-11zM417 385h11v9h-11zM165 385h11v9h-11zM358 385h11v9h-11zM239 386h11v8h-11zM373 386h11v8h-11zM447 386h11v8h-11zM313 386h11v8h-11zM224 386h11v8h-11zM402 386h11v8h-11zM388 393h10v2h-10zM225 394h10v1h-10zM166 394h10v1h-10zM403 394h10v1h-10zM314 394h10v1h-10zM358 394h10v1h-10zM240 394h10v1h-10zM373 394h10v1h-10zM433 394h9v1h-9zM418 394h9v1h-9zM344 394h9v1h-9zM447 394h10v1h-10zM181 394h9v1h-9zM359 399h9v1h-9zM211 399h8v1h-8zM329 399h9v1h-9zM270 399h9v1h-9zM418 399h9v1h-9zM166 399h9v1h-9zM389 399h8v1h-8zM240 399h9v1h-9zM344 399h9v1h-9zM285 399h9v1h-9zM181 399h9v1h-9zM284 400h10v1h-10zM388 400h10v1h-10zM210 400h10v1h-10zM387 401h11v1h-11zM210 401h11v7h-11zM387 402h12v6h-12zM328 400h11v9h-11zM239 400h11v9h-11zM343 400h11v9h-11zM180 400h11v9h-11zM417 400h11v9h-11zM165 400h11v9h-11zM358 400h11v9h-11zM269 400h11v9h-11zM284 401h11v8h-11zM388 408h10v2h-10zM210 408h10v2h-10zM359 409h9v1h-9zM329 409h9v1h-9zM270 409h9v1h-9zM418 409h9v1h-9zM166 409h9v1h-9zM240 409h9v1h-9zM344 409h9v1h-9zM285 409h9v1h-9zM181 409h9v1h-9zM359 414h9v1h-9zM255 414h9v1h-9zM196 414h9v1h-9zM329 414h9v1h-9zM433 414h9v1h-9zM374 414h9v1h-9zM166 414h9v1h-9zM403 414h9v1h-9zM344 414h9v1h-9zM448 414h9v1h-9zM388 414h10v2h-10zM387 416h11v1h-11zM74 391h45v28h-45zM75 419h43v2h-43zM387 417h12v5h-12zM76 421h42v1h-42zM373 415h11v8h-11zM447 415h11v8h-11zM402 415h11v8h-11zM387 422h11v1h-11zM76 422h41v1h-41zM254 415h11v9h-11zM195 415h11v9h-11zM328 415h11v9h-11zM432 415h11v9h-11zM343 415h11v9h-11zM165 415h11v9h-11zM358 415h11v9h-11zM388 423h10v1h-10zM403 423h10v1h-10zM373 423h10v1h-10zM77 423h39v1h-39zM447 423h10v1h-10zM359 424h9v1h-9zM255 424h9v1h-9zM196 424h9v1h-9zM329 424h9v1h-9zM374 424h8v1h-8zM433 424h9v1h-9zM404 424h8v1h-8zM166 424h9v1h-9zM389 424h8v1h-8zM344 424h9v1h-9zM78 424h37v1h-37zM448 424h9v1h-9zM80 425h34v1h-34zM82 426h29v1h-29zM284 429h10v1h-10zM418 429h10v1h-10zM166 429h10v1h-10zM329 429h10v1h-10zM403 429h10v1h-10zM195 429h10v1h-10zM358 429h10v1h-10zM240 429h10v1h-10zM447 429h10v1h-10zM181 429h9v1h-9zM134 378h14v53h-14zM45 378h14v53h-14zM210 429h10v2h-10zM133 431h15v4h-15zM45 431h15v4h-15zM45 435h16v2h-16zM132 435h16v2h-16zM195 430h11v8h-11zM239 430h11v8h-11zM447 430h11v8h-11zM284 430h11v8h-11zM402 430h11v8h-11zM210 431h11v7h-11zM45 437h17v1h-17zM131 437h17v1h-17zM328 430h11v9h-11zM417 430h11v9h-11zM180 430h11v9h-11zM165 430h11v9h-11zM358 430h11v9h-11zM284 438h10v1h-10zM210 438h10v1h-10zM403 438h10v1h-10zM195 438h10v1h-10zM240 438h10v1h-10zM130 438h18v1h-18zM45 438h18v1h-18zM447 438h10v1h-10zM448 439h8v1h-8zM419 439h8v1h-8zM241 439h8v1h-8zM182 439h7v1h-7zM285 439h8v1h-8zM167 439h7v1h-7zM404 439h8v1h-8zM196 439h8v1h-8zM359 439h8v1h-8zM46 439h18v1h-18zM129 439h18v1h-18zM330 439h8v1h-8zM211 439h8v1h-8zM127 440h20v1h-20zM46 440h20v1h-20zM46 441h24v1h-24zM123 441h24v1h-24zM47 442h99v2h-99zM257 443h5v1h-5zM435 443h5v1h-5zM405 443h6v1h-6zM301 443h6v1h-6zM316 443h6v1h-6zM227 443h6v1h-6zM420 443h6v1h-6zM198 443h5v1h-5zM212 443h6v1h-6zM183 443h5v1h-5zM225 444h10v1h-10zM418 444h10v1h-10zM210 444h10v1h-10zM403 444h10v1h-10zM314 444h10v1h-10zM195 444h10v1h-10zM299 444h10v1h-10zM432 444h10v1h-10zM255 444h10v1h-10zM48 444h97v2h-97zM49 446h95v1h-95zM50 447h93v1h-93zM51 448h92v1h-92zM51 449h91v1h-91zM53 450h88v1h-88zM54 451h85v1h-85zM210 445h11v8h-11zM195 445h11v8h-11zM432 445h11v8h-11zM313 445h11v8h-11zM224 445h11v8h-11zM417 445h11v8h-11zM402 445h11v8h-11zM299 445h11v8h-11zM55 452h83v1h-83zM180 444h11v10h-11zM254 445h11v9h-11zM225 453h10v1h-10zM418 453h10v1h-10zM210 453h10v1h-10zM403 453h10v1h-10zM314 453h10v1h-10zM195 453h10v1h-10zM299 453h10v1h-10zM432 453h10v1h-10zM57 453h79v1h-79zM59 454h75v1h-75zM62 455h69v1h-69z";
+function lineQrSvg(){
+  return '<svg xmlns="http://www.w3.org/2000/svg" width="512" height="493" viewBox="0 0 512 493" aria-hidden="true">'+
+    '<rect x="0" y="0" width="512" height="493" fill="#ffffff"/>'+
+    '<path d="'+LINE_QR_PATH+'" fill="#000000"/></svg>';
+}
+function logoSvg(){
+  return '<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" aria-hidden="true">'+
+    '<rect x="0" y="0" width="512" height="512" fill="#0a1628"/>'+
+    '<circle cx="256" cy="256" r="228" fill="none" stroke="#3b9eff" stroke-width="7"/>'+
+    '<text x="256" y="230" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="90" font-weight="800" fill="#ffffff">Hank</text>'+
+    '<text x="256" y="302" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="54" font-weight="800" letter-spacing="2" fill="#ffffff">MOTION LAB</text>'+
+    '<text x="256" y="340" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="34" letter-spacing="10" fill="#3b9eff">SPEED</text></svg>';
+}
+Array.prototype.forEach.call(document.querySelectorAll("[data-line-qr]"),function(el){
+  el.innerHTML=lineQrSvg();
+});
+Array.prototype.forEach.call(document.querySelectorAll("[data-logo]"),function(el){
+  el.innerHTML=logoSvg();
+});
+/* ===== 項目與參考分級（參考值，非診斷；依性別/年齡/項目差異大）===== */
+
+function updateVoiceName(){
+  var el=$("voiceName");if(!el)return;
+  if(!("speechSynthesis" in window)){
+    el.textContent="目前語音：此瀏覽器不支援語音合成";return;
+  }
+  if(twVoice){
+    el.textContent="目前語音："+twVoice.name+"（"+(twVoice.lang||"zh-TW")+"，台灣中文）";
+    return;
+  }
+  var voices=speechSynthesis.getVoices()||[];
+  el.textContent=voices.length
+    ?"目前語音：未找到台灣中文（zh-TW）語音，將以 zh-TW 預設發音（不使用廣東話／台語／簡體語音）"
+    :"目前語音：偵測中…";
+}
+function pickTwVoice(){
+  if(!("speechSynthesis" in window)){updateVoiceName();return null;}
+  var voices=speechSynthesis.getVoices()||[];
+  function lang(v){return (v.lang||"").replace(/_/g,"-").toLowerCase();}
+  /* 嚴格只選台灣中文：lang 必須是 zh-TW 或 zh-Hant-TW。
+     廣東話（zh-HK／yue）、台語（nan）、簡體（zh-CN／zh-Hans）
+     一律不選；沒有台灣語音就回 null，speak 只設 lang=zh-TW
+     用系統預設，不退到其他中文語音。 */
+  var tw=voices.filter(function(v){return /^zh-(hant-)?tw$/.test(lang(v));});
+  twVoice=tw.filter(function(v){
+    return /taiwan|台灣|臺灣|國語/i.test(v.name||"");})[0]||tw[0]||null;
+  updateVoiceName();
+  return twVoice;
+}
+if("speechSynthesis" in window){
+  pickTwVoice();
+  if(speechSynthesis.addEventListener)speechSynthesis.addEventListener("voiceschanged",pickTwVoice);
+  else speechSynthesis.onvoiceschanged=pickTwVoice;
+}
+/* speak(text, opts)：繁體中文、台灣口音（zh-TW），語速預設 1.2 倍；
+   opts.queue=true 不取消前一句。 */
+function speak(text,opts){
+  if(!$("voiceChk").checked||!("speechSynthesis" in window))return;
+  opts=opts||{};
+  try{
+    if(!opts.queue)speechSynthesis.cancel();
+    /* 「量測」的量是二聲 liáng，不是四聲 liàng；部分台灣語音會唸錯，
+       且 SpeechSynthesis 不支援 SSML 標音，所以只在送入語音的字串裡
+       換成同音同調的「良測」（liáng cè），畫面文字不變。 */
+    var spoken=String(text).replace(/量測/g,"良測");
+    var u=new SpeechSynthesisUtterance(spoken);
+    if(!twVoice)pickTwVoice();
+    var v=twVoice;
+    /* lang 固定 zh-TW；只有嚴格選到的台灣中文語音才指定 voice，
+       沒有就交給系統以 zh-TW 預設發音，絕不指定廣東話／台語／簡體語音 */
+    u.lang="zh-TW";
+    u.rate=opts.rate||1.2;
+    if(v)u.voice=v;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+
+function spokenNum(v,dec){
+  var s=Number(v).toFixed(dec),parts=s.split("."),digits="零一二三四五六七八九";
+  if(!parts[1])return parts[0];
+  var frac=parts[1].split("").map(function(d){return digits[Number(d)];}).join("");
+  return parts[0]+"點"+frac;
+}
+var ORT_CDNS=[
+  {label:"jsDelivr",base:"https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/"},
+  {label:"jsDelivr（Fastly 節點）",base:"https://fastly.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/"},
+  {label:"jsDelivr（Gcore 節點）",base:"https://gcore.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/"},
+  {label:"unpkg",base:"https://unpkg.com/onnxruntime-web@1.20.1/dist/"},
+  {label:"cdnjs",base:"https://cdnjs.cloudflare.com/ajax/libs/onnxruntime-web/1.20.1/"},
+  {label:"Statically",base:"https://cdn.statically.io/npm/onnxruntime-web@1.20.1/dist/"}
+];
+function ortSources(file){
+  var list=[];
+  ORT_CDNS.forEach(function(c){list.push({label:c.label,base:c.base,url:c.base+file});});
+  return list;
+}
+var FILE_ORT_JS={key:"ort-js",name:"運算引擎程式 ort.min.js",file:"ort.min.js",size:446284,
+  sources:function(){return ortSources("ort.min.js");}};
+/* 膠水程式用 CDN 官方 .mjs 檔名與正確 MIME。 */
+var FILE_GLUE={key:"ort-glue",name:"運算引擎膠水程式 ort-wasm-simd-threaded.mjs",file:"ort-wasm-simd-threaded.mjs",size:24618,
+  sources:function(){
+    var list=[];
+    ORT_CDNS.forEach(function(c){list.push({label:c.label,base:c.base,
+      url:c.base+"ort-wasm-simd-threaded.mjs",
+      mjsUrl:c.base+"ort-wasm-simd-threaded.mjs"});});
+    return list;
+  }};
+var FILE_WASM={key:"ort-wasm",name:"運算引擎 ort-wasm-simd-threaded.wasm",file:"ort-wasm-simd-threaded.wasm",size:11246032,
+  magic:[0,97,115,109],cache:true,
+  sources:function(){
+    var list=[];
+    ORT_CDNS.forEach(function(c){list.push({label:c.label,base:c.base,
+      url:c.base+"ort-wasm-simd-threaded.wasm"});});
+    return list;
+  }};
+var FILE_DET={key:"rtmdet",name:"人體偵測模型 RTMDet-nano（rtmdet_nano_person.onnx）",file:"rtmdet_nano_person.onnx",size:4012393,cache:true,
+  sources:function(){return [
+    {label:"HuggingFace（michele-xilo）",url:"https://huggingface.co/michele-xilo/rtmpose-onnx/resolve/main/rtmdet_nano_person.onnx"},
+    {label:"HuggingFace 鏡像入口",url:"https://hf-mirror.com/michele-xilo/rtmpose-onnx/resolve/main/rtmdet_nano_person.onnx"},
+    {label:"HuggingFace 備援庫（bukuroo）",url:"https://huggingface.co/bukuroo/RTMDet-ONNX/resolve/main/rtmdet-n-person.onnx",size:4033639}
+  ];}};
+var FILE_POSE={key:"rtmpose",name:"姿態模型 RTMPose-s（rtmpose-s_working.onnx）",file:"rtmpose-s_working.onnx",size:21889761,cache:true,
+  sources:function(){return [
+    {label:"HuggingFace（pzoltowski）",url:"https://huggingface.co/pzoltowski/rtmpose-s-onnx/resolve/main/rtmpose-s_working.onnx"},
+    {label:"HuggingFace 鏡像入口",url:"https://hf-mirror.com/pzoltowski/rtmpose-s-onnx/resolve/main/rtmpose-s_working.onnx"},
+    {label:"HuggingFace 備援庫（thieunv-asilla）",url:"https://huggingface.co/thieunv-asilla/rtmpose/resolve/main/rtmpose_s_256x192.onnx",size:21890172}
+  ];}};
+var sessions=null,loadingModels=null,loadAbort=null,loadTick=null,modelLoadError=null;
+var loadAttemptCount=0,loadWatchdogFired=false;
+var SIZE_TOTAL=FILE_ORT_JS.size+FILE_GLUE.size+FILE_WASM.size+FILE_DET.size+FILE_POSE.size;
+var loadState=null,loadLog=[],loadRecovered=[];
+function mb(n){return (n/1048576).toFixed(1);}
+function logAttempt(fileName,sourceLabel,ok,detail){
+  loadLog.push({time:new Date().toISOString(),file:fileName,source:sourceLabel,
+    result:ok?"成功":"失敗",detail:String(detail||"")});
+  if(loadState)loadState.lastProgressAt=Date.now();
+}
+function errText(err){
+  if(!err)return "未知錯誤";
+  var m=err.message?err.message:String(err);
+  if(/failed to fetch/i.test(m))m+="（瀏覽器無法連到該來源：可能是該站被網路擋下、CORS 或連線中斷）";
+  return m;
+}
+function renderLoadProgress(){
+  if(!loadState)return;
+  var ls=loadState,elapsed=Math.round((Date.now()-ls.start)/1000);
+  var stageElapsed=Math.max(1,(Date.now()-ls.stageStart)/1000);
+  var txt=ls.label;
+  if(ls.stageSize>0){
+    var pct=Math.min(100,Math.round(ls.stageGot/ls.stageSize*100));
+    txt+="："+mb(ls.stageGot)+" / "+mb(ls.stageSize)+" MB（"+pct+"%）";
+    if(ls.stageGot>0&&ls.stageGot<ls.stageSize)
+      txt+="・約 "+mb(ls.stageGot/stageElapsed)+" MB/s";
+  }
+  var overall=Math.min(100,Math.round((ls.base+Math.min(ls.stageGot,ls.stageSize||0))/SIZE_TOTAL*100));
+  $("modelProg").value=overall;
+  $("modelProgPct").textContent=overall+"%";
+  txt+="・已等待 "+elapsed+" 秒";
+  if(ls.note)txt+="・"+ls.note;
+  $("modelProgText").textContent=txt;
+}
+function setLoadStage(label,base,stageSize,note){
+  loadState.label=label;loadState.base=base;loadState.stageSize=stageSize||0;
+  loadState.stageGot=0;loadState.stageStart=Date.now();loadState.note=note||"";
+  loadState.lastProgressAt=Date.now();
+  renderLoadProgress();
+}
+function withTimeout(promise,ms,label){
+  return new Promise(function(resolve,reject){
+    var done=false;
+    var t=setTimeout(function(){if(!done){done=true;
+      reject(new Error(label+"逾時（超過 "+Math.round(ms/1000)+" 秒）"));}},ms);
+    promise.then(function(v){if(!done){done=true;clearTimeout(t);resolve(v);}},
+                 function(e){if(!done){done=true;clearTimeout(t);reject(e);}});
+  });
+}
+function download(url,onBytes,signal){
+  var ctrl=(typeof AbortController!=="undefined")?new AbortController():null;
+  if(signal&&ctrl){
+    if(signal.aborted)ctrl.abort();
+    else signal.addEventListener("abort",function(){ctrl.abort();});
+  }
+  var fetchPromise=fetch(url,{signal:ctrl?ctrl.signal:signal,credentials:"omit"});
+  var timed=withTimeout(fetchPromise,30000,"連線").catch(function(err){
+    if(err&&/逾時/.test(err.message)){
+      if(ctrl)try{ctrl.abort();}catch(e){}
+      throw new Error("連線逾時：30 秒沒有收到伺服器回應");
+    }
+    throw err;
+  });
+  return timed.then(function(res){
+    if(!res.ok)throw new Error("HTTP "+res.status+" "+(res.statusText||""));
+    var total=Number(res.headers.get("content-length"))||0,got=0,chunks=[];
+    if(!res.body||!res.body.getReader){
+      return res.arrayBuffer().then(function(buf){
+        if(onBytes)onBytes(buf.byteLength,total||buf.byteLength);
+        return buf;
+      });
+    }
+    var reader=res.body.getReader(),dlStart=Date.now();
+    function step(){
+      var stall=new Promise(function(_,reject){
+        setTimeout(function(){reject(new Error("stall"));},25000);
+      });
+      return Promise.race([reader.read(),stall]).then(function(r){
+        if(r.done){
+          var buf=new Uint8Array(got),off=0;
+          chunks.forEach(function(ch){buf.set(ch,off);off+=ch.length;});
+          return buf.buffer;
+        }
+        chunks.push(r.value);
+        got+=r.value.length;
+        if(onBytes)onBytes(got,total);
+        /* 來源太慢就換下一個：30 秒後平均不到 25KB/s，22MB 要下
+           十幾分鐘，看起來就像卡住；直接放棄改用備援來源。 */
+        var dlElapsed=(Date.now()-dlStart)/1000;
+        if(dlElapsed>30&&got/dlElapsed<25600&&(!total||total-got>1048576)){
+          try{reader.cancel();}catch(e){}
+          throw new Error("來源速度太慢（約 "+Math.round(got/dlElapsed/1024)+" KB/s），改用備援來源");
+        }
+        return step();
+      },function(err){
+        if(err&&err.message==="stall"){
+          try{reader.cancel();}catch(e){}
+          throw new Error("網路停滯：25 秒沒有收到資料");
+        }
+        throw err;
+      });
+    }
+    return step();
+  });
+}
+function downloadSource(src,onBytes,signal){
+  if(!src.parts)return download(src.url,onBytes,signal);
+  var chunks=[],doneBytes=0;
+  function next(idx){
+    if(idx>=src.parts.length){
+      var buf=new Uint8Array(doneBytes),off=0;
+      chunks.forEach(function(ch){buf.set(new Uint8Array(ch),off);off+=ch.byteLength;});
+      return Promise.resolve(buf.buffer);
+    }
+    return download(src.parts[idx],function(got,total){
+      if(onBytes)onBytes(doneBytes+got,0);
+    },signal).then(function(part){
+      chunks.push(part);doneBytes+=part.byteLength;
+      if(onBytes)onBytes(doneBytes,0);
+      return next(idx+1);
+    }).catch(function(err){
+      if(err&&err.name!=="AbortError")
+        throw new Error("分段 "+(idx+1)+"/"+src.parts.length+" 下載失敗："+errText(err));
+      throw err;
+    });
+  }
+  return next(0);
+}
+function validateBuf(spec,src,buf){
+  var expect=src.size||spec.size;
+  if(expect&&buf.byteLength!==expect)
+    throw new Error("檔案大小不符（收到 "+buf.byteLength+" bytes，預期 "+expect+" bytes，可能下載不完整或來源回傳錯誤頁面）");
+  if(spec.magic){
+    var head=new Uint8Array(buf.slice(0,spec.magic.length));
+    for(var i=0;i<spec.magic.length;i++)
+      if(head[i]!==spec.magic[i])throw new Error("檔案內容格式不正確（非 WASM）");
+  }
+}
+var CACHE_NAME="rom-models-v3";
+/* Cache API 只接受 http/https 的 request URL；舊版用 "rom-file:key"
+   這種自訂 scheme 會被瀏覽器直接拒絕，快取永遠存不進去、每次都要
+   重下 38MB。改用同源的假路徑 URL 當 key（不會真的去抓這個路徑）。 */
+function cacheKeyUrl(spec){
+  try{return new URL("__rom_cache_"+spec.key,document.baseURI).href;}
+  catch(e){return null;}
+}
+function cacheGet(spec){
+  if(!spec.cache||!window.caches)return Promise.resolve(null);
+  var keyUrl=cacheKeyUrl(spec);
+  if(!keyUrl)return Promise.resolve(null);
+  var accepted=[spec.size];
+  spec.sources().forEach(function(s){if(s.size)accepted.push(s.size);});
+  return withTimeout(caches.open(CACHE_NAME).then(function(cache){
+    return cache.match(keyUrl);
+  }),3000,"讀取快取").then(function(hit){
+    if(!hit)return null;
+    return hit.arrayBuffer().then(function(buf){
+      if(accepted.indexOf(buf.byteLength)>=0)return buf;
+      return caches.open(CACHE_NAME).then(function(c){return c.delete(keyUrl);})
+        .then(function(){return null;},function(){return null;});
+    });
+  }).catch(function(){return null;});
+}
+function cachePut(spec,buf){
+  if(!spec.cache||!window.caches)return;
+  var keyUrl=cacheKeyUrl(spec);
+  if(!keyUrl)return;
+  caches.open(CACHE_NAME).then(function(cache){
+    return cache.put(keyUrl,new Response(buf.slice(0)));
+  }).then(function(){
+    logAttempt(spec.name,"寫入瀏覽器快取",true,"下次開啟免重下");
+  }).catch(function(err){
+    logAttempt(spec.name,"寫入瀏覽器快取",false,errText(err));
+  });
+}
+function clearCacheAndRetry(){
+  var done=function(){loadModels(true).catch(function(){});};
+  if(!window.caches){done();return;}
+  Promise.all(["rom-models-v2",CACHE_NAME].map(function(n){
+    return caches.delete(n).catch(function(){});
+  })).then(done,done);
+}
+/* 依序嘗試 spec 的每個來源；回傳 {buf,source}。全部失敗才 reject，
+   錯誤訊息列出每個來源的失敗原因。使用者取消則立即停止。 */
+function fetchFromSources(spec,onBytes,signal){
+  return cacheGet(spec).then(function(cached){
+    if(cached){
+      logAttempt(spec.name,"瀏覽器快取",true,mb(cached.byteLength)+" MB");
+      if(onBytes)onBytes(cached.byteLength,spec.size);
+      return{buf:cached,source:{label:"瀏覽器快取"}};
+    }
+    var sources=spec.sources(),failures=[];
+    function attempt(i){
+      if(signal&&signal.aborted){
+        var e=new Error("使用者取消");e.name="AbortError";throw e;
+      }
+      if(i>=sources.length){
+        throw new Error(spec.name+" 所有來源都下載失敗："+failures.join("；"));
+      }
+      var src=sources[i];
+      if(loadState&&i>0)loadState.note="來源「"+sources[i-1].label+"」失敗，自動改用「"+src.label+"」";
+      if(onBytes)onBytes(0,spec.size);
+      return downloadSource(src,onBytes,signal).then(function(buf){
+        validateBuf(spec,src,buf);
+        logAttempt(spec.name,src.label,true,mb(buf.byteLength)+" MB");
+        if(i>0)loadRecovered.push(spec.file+"："+sources[0].label+" 失敗，已改用 "+src.label);
+        cachePut(spec,buf);
+        return{buf:buf,source:src};
+      }).catch(function(err){
+        if((signal&&signal.aborted)||(err&&err.name==="AbortError"))throw err;
+        logAttempt(spec.name,src.label,false,errText(err));
+        failures.push(src.label+"："+errText(err));
+        return attempt(i+1);
+      });
+    }
+    return attempt(0);
+  });
+}
+function ensureOrt(signal){
+  if(typeof ort!=="undefined")return Promise.resolve();
+  var sources=FILE_ORT_JS.sources(),failures=[];
+  function attempt(i){
+    if(signal&&signal.aborted){
+      var e=new Error("使用者取消");e.name="AbortError";throw e;
+    }
+    if(i>=sources.length)
+      throw new Error(FILE_ORT_JS.name+" 所有來源都載入失敗："+failures.join("；"));
+    var src=sources[i];
+    if(loadState&&i>0)loadState.note="來源「"+sources[i-1].label+"」失敗，自動改用「"+src.label+"」";
+    return withTimeout(new Promise(function(resolve,reject){
+      var sc=document.createElement("script");
+      sc.src=src.url;
+      sc.onload=function(){
+        if(typeof ort!=="undefined")resolve();
+        else{sc.remove();reject(new Error("程式載入後仍無法使用（內容可能不是正確的 JS）"));}
+      };
+      sc.onerror=function(){sc.remove();reject(new Error("Failed to fetch（script 載入失敗）"));};
+      document.head.appendChild(sc);
+    }),30000,"運算引擎程式下載").then(function(){
+      logAttempt(FILE_ORT_JS.name,src.label,true,"");
+      if(i>0)loadRecovered.push(FILE_ORT_JS.file+"："+sources[0].label+" 失敗，已改用 "+src.label);
+    }).catch(function(err){
+      if((signal&&signal.aborted)||(err&&err.name==="AbortError"))throw err;
+      logAttempt(FILE_ORT_JS.name,src.label,false,errText(err));
+      failures.push(src.label+"："+errText(err));
+      return attempt(i+1);
+    });
+  }
+  return attempt(0);
+}
+function cancelLoad(){
+  if(loadAbort)loadAbort.abort();
+}
+function errorReportText(){
+  var lines=["速度敏捷 SPEED・AI 模型載入錯誤資訊",
+    "時間："+new Date().toISOString(),
+    "瀏覽器："+navigator.userAgent,
+    "網路狀態："+(navigator.onLine?"online":"offline")];
+  if(navigator.connection)
+    lines.push("連線類型："+(navigator.connection.effectiveType||"未知"));
+  lines.push("各檔案下載嘗試：");
+  if(!loadLog.length)lines.push("（尚無紀錄）");
+  loadLog.forEach(function(e){
+    lines.push("- "+e.file+"｜來源："+e.source+"｜"+e.result+(e.detail?"｜"+e.detail:""));
+  });
+  return lines.join("\n");
+}
+function copyErrorInfo(btn){
+  var text=errorReportText();
+  function done(){if(btn){var old=btn.textContent;btn.textContent="已複製 ✓";
+    setTimeout(function(){btn.textContent=old;},2000);}}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done,function(){fallback();});
+  }else fallback();
+  function fallback(){
+    var ta=document.createElement("textarea");
+    ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand("copy");done();}catch(e){}
+    ta.remove();
+  }
+}
+function renderErrDetail(){
+  var box=$("modelErrDetail");if(!box)return;
+  if(!loadLog.length){box.innerHTML="";box.classList.add("hidden");return;}
+  box.innerHTML="<b>下載嘗試紀錄</b><br>"+loadLog.map(function(e){
+    return (e.result==="成功"?"✓ ":"✗ ")+esc(e.file)+"｜"+esc(e.source)+
+      (e.detail?"｜"+esc(e.detail):"");
+  }).join("<br>");
+  box.classList.remove("hidden");
+}
+function loadModels(manual){
+  if(sessions)return Promise.resolve(sessions);
+  if(loadingModels){
+    /* 已在載入中又按重試：把進度捲到眼前，不要看起來沒反應。 */
+    var mb2=$("modelBox");
+    if(mb2&&mb2.scrollIntoView)mb2.scrollIntoView({behavior:"smooth",block:"center"});
+    return loadingModels;
+  }
+  loadAttemptCount++;loadWatchdogFired=false;modelLoadError=null;
+  var btn=$("loadModelBtn"),prog=$("modelProg"),st=$("modelStatus");
+  if(manual){
+    var mb3=$("modelBox");
+    if(mb3&&mb3.scrollIntoView)mb3.scrollIntoView({behavior:"smooth",block:"center"});
+  }
+  btn.disabled=true;btn.textContent="AI 模型載入中…（可先選項目）";
+  $("modelProgWrap").classList.remove("hidden");prog.value=0;
+  $("modelProgPct").textContent="0%";
+  $("modelCancelRow").classList.remove("hidden");
+  $("modelFailRow").classList.add("hidden");
+  $("modelErrDetail").classList.add("hidden");
+  st.textContent="第 "+loadAttemptCount+" 次嘗試載入（"+new Date().toLocaleTimeString()+"）：共需約 38MB（運算引擎 11MB＋偵測模型 4MB＋姿態模型 22MB），從免費 CDN 下載，失敗會自動換備援來源；已快取的檔案不會重下。建議 Wi-Fi，進度如下，可隨時取消。";
+  loadAbort=(typeof AbortController!=="undefined")?new AbortController():null;
+  var signal=loadAbort?loadAbort.signal:undefined;
+  loadLog=[];loadRecovered=[];
+  loadState={label:"準備中",base:0,stageSize:0,stageGot:0,start:Date.now(),stageStart:Date.now(),note:"",lastProgressAt:Date.now()};
+  if(loadTick)clearInterval(loadTick);
+  loadTick=setInterval(function(){
+    renderLoadProgress();
+    /* 看門狗：75 秒完全沒有新進度就主動停止並顯示失敗，
+       讓「重試載入」能真的重新開始，而不是無限卡住。 */
+    if(loadState&&Date.now()-loadState.lastProgressAt>75000&&loadAbort){
+      loadWatchdogFired=true;
+      loadAbort.abort();
+    }
+  },500);
+  renderLoadProgress();
+  function onBytesFor(base){
+    return function(got,total){
+      if(got!==loadState.stageGot)loadState.lastProgressAt=Date.now();
+      loadState.stageGot=got;
+      if(total)loadState.stageSize=total;
+      renderLoadProgress();
+    };
+  }
+  var base1=FILE_ORT_JS.size,base2=base1+FILE_GLUE.size,
+      base3=base2+FILE_WASM.size,base4=base3+FILE_DET.size;
+  var detBuf=null,poseBuf=null,glueBase=null,glueMjsUrl=null,wasmUrl=null;
+  var glueBuf=null,wasmBuf=null;
+  loadingModels=Promise.resolve()
+  .then(function(){
+    setLoadStage("階段 1/6・載入運算引擎程式 ort.min.js",0,FILE_ORT_JS.size);
+    return ensureOrt(signal);
+  })
+  .then(function(){
+    setLoadStage("階段 2/6・確認運算引擎膠水程式",base1,FILE_GLUE.size);
+    return fetchFromSources(FILE_GLUE,onBytesFor(base1),signal);
+  })
+  .then(function(r){
+    glueBase=(r.source&&r.source.base)||ORT_CDNS[0].base;
+    glueMjsUrl=(r.source&&(r.source.mjsUrl||r.source.url))||(ORT_CDNS[0].base+"ort-wasm-simd-threaded.mjs");
+    glueBuf=r.buf;
+    /* 注意：膠水程式不能用 Blob URL——ORT/Emscripten 會用
+       import.meta.url 組相對 URL，blob: 會讓初始化直接失敗
+       （實測 Invalid URL），且失敗後同頁重試也救不回來。 */
+    setLoadStage("階段 3/6・下載運算引擎（WASM）",base2,FILE_WASM.size);
+    return fetchFromSources(FILE_WASM,onBytesFor(base2),signal);
+  })
+  .then(function(r){
+    wasmUrl=(r.source&&r.source.url)||
+      "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort-wasm-simd-threaded.wasm";
+    wasmBuf=r.buf;
+    ort.env.wasm.wasmPaths={mjs:glueMjsUrl,wasm:wasmUrl};
+    ort.env.wasm.wasmBinary=wasmBuf.slice(0);
+    ort.env.wasm.numThreads=1;
+    setLoadStage("階段 4/6・下載人體偵測模型 RTMDet-nano",base3,FILE_DET.size);
+    return fetchFromSources(FILE_DET,onBytesFor(base3),signal);
+  })
+  .then(function(r){
+    detBuf=r.buf;
+    setLoadStage("階段 5/6・下載姿態模型 RTMPose-s",base4,FILE_POSE.size);
+    return fetchFromSources(FILE_POSE,onBytesFor(base4),signal);
+  })
+  .then(function(r){
+    poseBuf=r.buf;
+    $("modelCancelRow").classList.add("hidden");
+    setLoadStage("階段 6/6・初始化運算（WASM 相容模式）",SIZE_TOTAL,0,
+      "手機首次約 5–30 秒，超過 60 秒會自動停止");
+    prog.value=100;$("modelProgPct").textContent="100%";
+    var opts={executionProviders:["wasm"],graphOptimizationLevel:"basic"};
+    function initOnce(useProxy,timeoutMs){
+      /* proxy=true：推論在背景 Worker 執行，主執行緒不被凍住，
+         即時預覽與按鈕保持流暢；失敗自動退回主執行緒模式。 */
+      ort.env.wasm.proxy=useProxy;
+      ort.env.wasm.wasmBinary=wasmBuf.slice(0);
+      return withTimeout(ort.InferenceSession.create(detBuf.slice(0),opts),timeoutMs,"偵測模型初始化")
+        .then(function(det){
+          logAttempt("偵測模型初始化",useProxy?"背景 Worker":"主執行緒",true,"");
+          return withTimeout(ort.InferenceSession.create(poseBuf.slice(0),opts),timeoutMs,"姿態模型初始化")
+            .then(function(pose){
+              logAttempt("姿態模型初始化",useProxy?"背景 Worker":"主執行緒",true,"");
+              return{det:det,pose:pose};
+            });
+        });
+    }
+    return initOnce(true,45000).then(function(s){
+      logAttempt("推論模式","背景 Worker（預覽不卡頓）",true,"");
+      return s;
+    }).catch(function(err){
+      logAttempt("推論模式","背景 Worker 初始化失敗，改用主執行緒",false,errText(err));
+      return initOnce(false,60000);
+    }).catch(function(err){
+      logAttempt("模型初始化（WASM）","膠水程式："+glueMjsUrl,false,errText(err));
+      throw new Error("模型初始化失敗（下載已完成，是手機運算初始化出問題）："+errText(err));
+    });
+  })
+  .then(function(s){
+    sessions=s;loadingModels=null;
+    if(loadTick){clearInterval(loadTick);loadTick=null;}
+    $("modelProgWrap").classList.add("hidden");
+    $("modelCancelRow").classList.add("hidden");$("modelFailRow").classList.add("hidden");
+    btn.textContent="AI 模型已載入 ✓";btn.disabled=true;
+    st.textContent="模型就緒：可即時相機量測。影像只在本機運算。";
+    /* 成功不顯示下載紀錄（loadLog 仍保留在記憶體，之後出問題可複製回報） */
+    $("modelErrDetail").innerHTML="";$("modelErrDetail").classList.add("hidden");
+    return s;
+  })
+  .catch(function(err){
+    loadingModels=null;
+    if(loadTick){clearInterval(loadTick);loadTick=null;}
+    $("modelProgWrap").classList.add("hidden");
+    $("modelCancelRow").classList.add("hidden");
+    $("modelFailRow").classList.remove("hidden");
+    btn.disabled=false;btn.textContent="重新載入 AI 模型（首次共約 38MB，建議用 Wi-Fi）";
+    var cancelled=err&&err.name==="AbortError";
+    var msg=loadWatchdogFired?"載入卡住已自動停止（75 秒沒有進度）。":
+      cancelled?"已取消載入。":("載入失敗："+errText(err));
+    modelLoadError=msg;
+    msg="（第 "+loadAttemptCount+" 次嘗試）"+msg;
+    st.textContent=msg+" 可按「重試載入」。若重試仍失敗，按「複製錯誤資訊」把紀錄傳給管理者。";
+    renderErrDetail();
+    if(!cancelled)setStatus("analyzeStatus","AI 模型載入失敗（詳見上方下載嘗試紀錄）。請檢查網路後重試載入。","err");
+    throw err;
+  });
+  /* 保險：不論成功/失敗/取消/看門狗中止，Promise 結束後一定
+     清除 loadingModels，下一次按「重試載入」必定重新發起載入，
+     不會回傳已結束的舊 Promise。 */
+  var thisLoad=loadingModels;
+  var clearThis=function(){if(loadingModels===thisLoad)loadingModels=null;};
+  thisLoad.then(clearThis,clearThis);
+  return loadingModels;
+}
+function canvasTensor(canvas,mean,std){
+  var ctx=canvas.getContext("2d"),w=canvas.width,h=canvas.height,n=w*h;
+  var d=ctx.getImageData(0,0,w,h).data,out=new Float32Array(3*n);
+  var m0=mean[0],m1=mean[1],m2=mean[2];
+  var s0=1/std[0],s1=1/std[1],s2=1/std[2];
+  for(var i=0,j=0;i<n;i++,j+=4){
+    out[i]=(d[j]-m0)*s0;out[n+i]=(d[j+1]-m1)*s1;out[2*n+i]=(d[j+2]-m2)*s2;
+  }
+  return new ort.Tensor("float32",out,[1,3,h,w]);
+}
+var detCanvas=null,poseCanvas=null;
+var MEAN=[123.675,116.28,103.53],STD=[58.395,57.12,57.375];
+function detectPerson(img){return detectPersonSrc(img,img.naturalWidth,img.naturalHeight);}
+function detectPersonSrc(src,W,H,threshold,diag){
+  var S=320,scale=Math.min(S/W,S/H);
+  var dw=Math.round(W*scale),dh=Math.round(H*scale);
+  var ox=(S-dw)/2,oy=(S-dh)/2;
+  if(!detCanvas){detCanvas=document.createElement("canvas");detCanvas.width=S;detCanvas.height=S;}
+  var c=detCanvas;
+  var ctx=c.getContext("2d");ctx.fillStyle="rgb(114,114,114)";ctx.fillRect(0,0,S,S);
+  ctx.drawImage(src,ox,oy,dw,dh);
+  var input={};input[sessions.det.inputNames[0]]=canvasTensor(c,MEAN,STD);
+  return sessions.det.run(input).then(function(out){
+    var dets=out[sessions.det.outputNames[0]],best=null;
+    if(!dets||!dets.dims||dets.dims.length<2||dets.data.length<dets.dims[1]*5)return null;
+    var n=dets.dims[1],th=(threshold===undefined?0.2:threshold),bestScore=0;
+    for(var i=0;i<n;i++){
+      var x1=dets.data[i*5],y1=dets.data[i*5+1],x2=dets.data[i*5+2],y2=dets.data[i*5+3],sc=dets.data[i*5+4];
+      if(sc>bestScore)bestScore=sc;
+      if(sc>th&&(x2-x1)>8&&(y2-y1)>8&&(!best||sc>best.sc))best={x1:x1,y1:y1,x2:x2,y2:y2,sc:sc};
+    }
+    if(diag)diag.bestScore=bestScore;
+    if(!best)return null;
+    return{x1:Math.max(0,(best.x1-ox)/scale),y1:Math.max(0,(best.y1-oy)/scale),
+           x2:Math.min(W,(best.x2-ox)/scale),y2:Math.min(H,(best.y2-oy)/scale),sc:best.sc};
+  });
+}
+function poseFromBox(img,box){return poseFromBoxSrc(img,img.naturalWidth,img.naturalHeight,box);}
+function poseFromBoxSrc(src,W0,H0,box){
+  var W=192,H=256,aspect=W/H;
+  var cx=(box.x1+box.x2)/2,cy=(box.y1+box.y2)/2;
+  var bw=(box.x2-box.x1)*1.25,bh=(box.y2-box.y1)*1.25;
+  if(bw/bh>aspect)bh=bw/aspect;else bw=bh*aspect;
+  var sx=cx-bw/2,sy=cy-bh/2;
+  if(!poseCanvas){poseCanvas=document.createElement("canvas");poseCanvas.width=W;poseCanvas.height=H;}
+  var c=poseCanvas;
+  var ctx=c.getContext("2d");ctx.fillStyle="rgb(114,114,114)";ctx.fillRect(0,0,W,H);
+  ctx.drawImage(src,sx,sy,bw,bh,0,0,W,H);
+  var input={};input[sessions.pose.inputNames[0]]=canvasTensor(c,MEAN,STD);
+  return sessions.pose.run(input).then(function(out){
+    var simX=out[sessions.pose.outputNames[0]],simY=out[sessions.pose.outputNames[1]];
+    var pts={};
+    for(var k=0;k<17;k++){
+      var bx=0,bv=-1e9,by=0,bvy=-1e9,i,v;
+      for(i=0;i<384;i++){v=simX.data[k*384+i];if(v>bv){bv=v;bx=i;}}
+      for(i=0;i<512;i++){v=simY.data[k*512+i];if(v>bvy){bvy=v;by=i;}}
+      var px=sx+(bx/2)/W*bw,py=sy+(by/2)/H*bh;
+      pts[k]={x:px/W0,y:py/H0,
+              conf:Math.min(1,Math.sqrt(Math.max(0,bv)*Math.max(0,bvy)))};
+    }
+    return pts;
+  });
+}
+/* ===== 姿態追蹤 =====
+   推論在背景 Worker 執行（proxy，失敗退回主執行緒，見 loadModels）。
+   「偵測到人」判定（防誤報）：備援全畫面假點位永遠不算偵測到人；
+   必須人體偵測框分數與姿態點位信心同時夠高、連續 3 幀成立才算
+   偵測到人，連續 5 幀不成立才算離開（遲滯，狀態／語音不閃爍）。
+   骨架保持（防消失）：偵測暫時漏抓時保留上一個追蹤框繼續跑姿態、
+   不切全畫面；追蹤框以平滑方式跟隨點位範圍，不逐幀跳動；顯示用
+   點位做輕度平滑，信心太低的幀沿用上一幀骨架淡出，不整段消失。
+   量測判定用未平滑的原始點位，平滑只影響畫面顯示。 */
+var track={box:null,sinceDetect:99,lowFrames:0,miss:0,fallback:true,
+  detScore:null,detBoxScore:null,frameW:0,frameH:0,
+  person:false,good:0,bad:0,lastDraw:null};
+function resetTracking(){
+  track.box=null;track.sinceDetect=99;track.lowFrames=0;track.miss=0;
+  track.fallback=true;track.detScore=null;track.detBoxScore=null;
+  track.frameW=0;track.frameH=0;track.person=false;track.good=0;
+  track.bad=0;track.lastDraw=null;
+}
+function poseTracked(src,W,H){
+  if(track.frameW!==W||track.frameH!==H){
+    track.box=null;track.sinceDetect=99;track.fallback=true;
+    track.person=false;track.good=0;track.bad=0;track.lastDraw=null;
+    track.frameW=W;track.frameH=H;
+  }
+  var needDetect=!track.box||track.sinceDetect>=12||track.lowFrames>=3||
+    (track.fallback&&track.sinceDetect>=3);
+  var detectStep=Promise.resolve();
+  if(needDetect){
+    var diag={};
+    detectStep=detectPersonSrc(src,W,H,0.2,diag).then(function(box){
+      track.sinceDetect=0;track.lowFrames=0;
+      track.detScore=(diag.bestScore===undefined?null:diag.bestScore);
+      if(box){
+        var old=track.box;
+        if(old&&Math.abs(box.x1-old.x1)<W*0.35&&Math.abs(box.y1-old.y1)<H*0.35){
+          /* 追蹤框平滑跟隨，不因單幀偵測框跳動讓骨架閃爍 */
+          track.box={x1:old.x1+(box.x1-old.x1)*0.5,y1:old.y1+(box.y1-old.y1)*0.5,
+            x2:old.x2+(box.x2-old.x2)*0.5,y2:old.y2+(box.y2-old.y2)*0.5,sc:box.sc};
+        }else track.box=box;
+        track.fallback=false;track.miss=0;track.detBoxScore=box.sc;
+      }else{
+        track.miss++;track.fallback=true;track.detBoxScore=null;
+        /* 漏抓時保留上一個追蹤框（骨架不消失、不切全畫面假點位）；
+           從未抓到人才用全畫面裁切找人，但不算偵測到人。 */
+        if(!track.box)track.box={x1:0,y1:0,x2:W,y2:H,sc:0};
+      }
+    });
+  }
+  return detectStep.then(function(){
+    return poseFromBoxSrc(src,W,H,track.box);
+  }).then(function(pts){
+    var torso=[5,6,11,12],tSum=0,meanSum=0,k;
+    torso.forEach(function(i){tSum+=pts[i].conf;});
+    for(k=0;k<17;k++)meanSum+=pts[k].conf;
+    var torsoConf=tSum/4,meanConf=meanSum/17;
+    var ankleConf=Math.max(pts[15].conf,pts[16].conf);
+    /* 證據判定：偵測框分數＋點位信心要同時夠；備援（fallback）時
+       只有已確認的人、短暫漏抓且點位很強才維持，假點位不能新報到人 */
+    var poseGood=torsoConf>=0.3&&meanConf>=0.3;
+    var poseStrong=torsoConf>=0.35&&meanConf>=0.32;
+    var detGood=!track.fallback&&track.detBoxScore!=null&&track.detBoxScore>=0.28;
+    var detOk=!track.fallback&&track.detBoxScore!=null&&track.detBoxScore>=0.22;
+    var evidence=poseGood&&(detGood||(detOk&&poseStrong)||
+      (track.person&&track.miss<=2&&poseStrong));
+    if(evidence){track.good++;track.bad=0;}
+    else{track.bad++;track.good=0;}
+    if(!track.person&&track.good>=3)track.person=true;
+    if(track.person&&track.bad>=5)track.person=false;
+    if(evidence&&torsoConf>=0.25){
+      /* 追蹤框平滑跟隨本幀點位範圍，下一幀不用重跑偵測 */
+      var minX=1,minY=1,maxX=0,maxY=0;
+      for(k=0;k<17;k++){var q=pts[k];if(q.conf<0.2)continue;
+        if(q.x<minX)minX=q.x;if(q.x>maxX)maxX=q.x;
+        if(q.y<minY)minY=q.y;if(q.y>maxY)maxY=q.y;}
+      if(maxX>minX+0.04&&maxY>minY+0.08){
+        var padX=(maxX-minX)*0.18+0.03,padY=(maxY-minY)*0.12+0.03;
+        var cand={x1:Math.max(0,minX-padX)*W,y1:Math.max(0,minY-padY)*H,
+          x2:Math.min(1,maxX+padX)*W,y2:Math.min(1,maxY+padY)*H};
+        var ob=track.box,a=0.35;
+        track.box={x1:ob.x1+(cand.x1-ob.x1)*a,y1:ob.y1+(cand.y1-ob.y1)*a,
+          x2:ob.x2+(cand.x2-ob.x2)*a,y2:ob.y2+(cand.y2-ob.y2)*a,
+          sc:ob.sc||0};
+      }
+    }
+    if(torsoConf<0.15)track.lowFrames++;else track.lowFrames=0;
+    track.sinceDetect++;
+    /* 顯示用點位平滑＋保持：信心太低沿用上一幀骨架（淡出），
+       位移太大視為換人／重抓，不平滑避免骨架拖影 */
+    var draw=null;
+    if(meanConf<0.12&&track.lastDraw&&track.bad<=5){
+      draw=track.lastDraw;draw._held=true;
+    }else{
+      draw={};
+      var jump=false;
+      if(track.lastDraw&&!track.lastDraw._held){
+        var dSum=0;
+        for(k=0;k<17;k++)
+          dSum+=Math.abs(pts[k].x-track.lastDraw[k].x)+
+                Math.abs(pts[k].y-track.lastDraw[k].y);
+        jump=dSum/17>0.3;
+      }
+      for(k=0;k<17;k++){
+        var p=pts[k],lp=(!jump&&track.lastDraw)?track.lastDraw[k]:null;
+        if(lp){
+          var w=p.conf>=0.3?0.75:0.45;
+          draw[k]={x:lp.x+(p.x-lp.x)*w,y:lp.y+(p.y-lp.y)*w,conf:p.conf};
+        }else draw[k]={x:p.x,y:p.y,conf:p.conf};
+      }
+      draw._held=false;
+      track.lastDraw=draw;
+    }
+    pts._draw=draw;
+    pts._meta={person:track.person,evidence:evidence,fallback:track.fallback,
+      detScore:track.detScore,conf:meanConf,torsoConf:torsoConf,
+      ankleConf:ankleConf,
+      boxNorm:track.box?{x1:track.box.x1/W,y1:track.box.y1/H,
+        x2:track.box.x2/W,y2:track.box.y2/H}:null};
+    return pts;
+  });
+}
+var BONES=[[5,6],[5,7],[7,9],[6,8],[8,10],[5,11],[6,12],[11,12],[11,13],[13,15],[12,14],[14,16],[0,5],[0,6]];
+
+
+/* ===== Hank Motion Lab SPEED V1：FLY10／505 左右／Lateral Shuffle =====
+   地上先標好位置，畫面手動標線對齊地面標記，骨盆中心過線計時。
+   Performance（時間/速度）與 Movement Quality（角度/姿勢）分開呈現。 */
+var TESTS=[
+ {id:"fly10",name:"FLY10 飛行速度",sub:"10m→20m 段分析",cam:"側面固定機位",
+  guide:"<b>場地標記：</b>直線跑道地上標好 <b>10m</b> 與 <b>20m</b> 兩條線（錐筒或膠帶），受測者從 10m 前加速衝刺，只分析 10→20m 這段（飛行段，不含起跑加速）。<ul><li>手機橫放、側面固定在 15m 中點旁，高度約腰部，10m 與 20m 標記都入鏡。</li><li>畫面兩條黃線拖到對齊地上 10m／20m 標記，按「確認標線」。</li><li>骨盆中心通過 10m 線開始計時，通過 20m 線停止。</li></ul>"},
+ {id:"505",name:"505 左右變向",sub:"轉向腳分左右測",cam:"側面固定機位",
+  guide:"<b>場地標記：</b>地上標 <b>轉向線</b> 與其前方 <b>5m 計時線</b>。受測者從計時線外 10m 處衝刺，過計時線開始計時，跑到轉向線以指定腳踩線／過線轉身 180°，衝回過計時線停止（505 標準 5m 出＋5m 回）。<ul><li>手機橫放、側面固定，計時線與轉向線都入鏡，轉向區完整可見。</li><li>黃線拖到對齊地上計時線／轉向線，按「確認標線」。</li><li>左右轉向腳分開測，報告自動算左右差。</li></ul>"},
+ {id:"shuffle",name:"Lateral Shuffle 側移",sub:"5m 側向移動",cam:"正面固定機位",
+  guide:"<b>場地標記：</b>地上標兩條相距 <b>5m</b> 的線。受測者站起點線外側，以側移步（不交叉步）橫移 5m，骨盆過起點線開始、過終點線停止。<ul><li>手機橫放、正面固定，兩條線與全身都入鏡。</li><li>黃線拖到對齊地上兩條標記，按「確認標線」。</li><li>左移／右移分開測，報告自動算左右差。</li></ul>"}
+];
+var curTest="fly10";
+var opts={dir:"lr",side:"L",shufDir:"R",dist:5};
+var records=[];
+var DISCLAIMER="本檢測為手機影像量測，定位為篩檢與同方法前後追蹤，不作醫療診斷。手機量測可能有小幅系統性偏差，建議固定手機位置、角度與距離比較；步頻、步幅與關節角度為影像估計值。表現數據與動作品質分開解讀：時間較快不代表關節控制一定較好。";
+
+function testById(id){for(var i=0;i<TESTS.length;i++)if(TESTS[i].id===id)return TESTS[i];return TESTS[0];}
+function showTab(name){
+  ["test","records","report"].forEach(function(n){
+    $("tab-"+n).classList.toggle("on",n===name);
+    $("pane-"+n).classList.toggle("hidden",n!==name);
+  });
+  if(name==="records")renderRecords();
+  if(name==="report")renderReport();
+}
+function courtSvg(id){
+  /* 標準籃球場 28×15m 示意，標出各測驗地面標記位置 */
+  var marks="";
+  if(id==="fly10")marks='<line x1="150" y1="18" x2="150" y2="132" stroke="#7c3aed" stroke-width="3"/><line x1="250" y1="18" x2="250" y2="132" stroke="#7c3aed" stroke-width="3"/><text x="150" y="146" text-anchor="middle" font-size="11" fill="#5b21b6" font-weight="700">10m</text><text x="250" y="146" text-anchor="middle" font-size="11" fill="#5b21b6" font-weight="700">20m</text><text x="70" y="80" font-size="11" fill="#6d5a8f">加速區 →</text><text x="200" y="80" text-anchor="middle" font-size="11" fill="#5b21b6" font-weight="700">分析段 10m</text>';
+  if(id==="505")marks='<line x1="200" y1="18" x2="200" y2="132" stroke="#7c3aed" stroke-width="3"/><line x1="250" y1="18" x2="250" y2="132" stroke="#b3261e" stroke-width="3"/><text x="200" y="146" text-anchor="middle" font-size="11" fill="#5b21b6" font-weight="700">計時線</text><text x="250" y="146" text-anchor="middle" font-size="11" fill="#b3261e" font-weight="700">轉向線</text><text x="225" y="80" text-anchor="middle" font-size="11" fill="#5b21b6" font-weight="700">5m</text><text x="90" y="80" font-size="11" fill="#6d5a8f">10m 加速 → 轉身 → 衝回</text>';
+  if(id==="shuffle")marks='<line x1="175" y1="18" x2="175" y2="132" stroke="#7c3aed" stroke-width="3"/><line x1="225" y1="18" x2="225" y2="132" stroke="#7c3aed" stroke-width="3"/><text x="175" y="146" text-anchor="middle" font-size="11" fill="#5b21b6" font-weight="700">起點線</text><text x="225" y="146" text-anchor="middle" font-size="11" fill="#5b21b6" font-weight="700">終點線</text><text x="200" y="80" text-anchor="middle" font-size="11" fill="#5b21b6" font-weight="700">側移 5m</text>';
+  return '<svg class="court" viewBox="0 0 400 155" role="img" aria-label="場地標記示意（標準籃球場 28×15 公尺）">'
+    +'<rect x="10" y="10" width="380" height="130" fill="#e7defa" stroke="#b7a6d9"/>'
+    +'<line x1="200" y1="10" x2="200" y2="140" stroke="#b7a6d9"/><circle cx="200" cy="75" r="24" fill="none" stroke="#b7a6d9"/>'
+    +'<rect x="10" y="45" width="70" height="60" fill="none" stroke="#b7a6d9"/><rect x="320" y="45" width="70" height="60" fill="none" stroke="#b7a6d9"/>'
+    +marks+'</svg><p class="muted" style="margin:4px 0 0">場地示意：標準籃球場 28×15m，紫線為地上標記位置（依實際場地等比例調整）。</p>';
+}
+function renderItems(){
+  $("itemGrid").innerHTML=TESTS.map(function(t){
+    return '<button class="item'+(t.id===curTest?" on":"")+'" onclick="pickTest(\''+t.id+'\')"><b>'+t.name+'</b><span>'+t.sub+'｜'+t.cam+'</span></button>';
+  }).join("");
+  renderOpts();
+  $("itemGuide").innerHTML=testById(curTest).guide+courtSvg(curTest);
+}
+function segHtml(label,key,items){
+  return '<label class="fl">'+label+'</label><div class="seg">'+items.map(function(it){
+    return '<button class="'+(String(opts[key])===String(it[0])?"on":"")+'" onclick="setOpt(\''+key+'\',\''+it[0]+'\')">'+it[1]+'</button>';
+  }).join("")+"</div>";
+}
+function renderOpts(){
+  var h="";
+  if(curTest==="fly10")h=segHtml("跑向","dir",[["lr","左 → 右"],["rl","右 → 左"]]);
+  if(curTest==="505")h=segHtml("轉向腳（踩轉向線的腳）","side",[["L","左腳轉向"],["R","右腳轉向"]])
+    +segHtml("衝刺方向","dir",[["lr","左 → 右"],["rl","右 → 左"]]);
+  if(curTest==="shuffle")h=segHtml("側移方向","shufDir",[["R","向右側移"],["L","向左側移"]])
+    +segHtml("側移距離","dist",[["4","4 m"],["5","5 m"],["6","6 m"]]);
+  $("optBox").innerHTML=h;
+}
+function pickTest(id){curTest=id;linesConfirmed=false;renderItems();}
+function setOpt(k,v){opts[k]=(k==="dist")?Number(v):v;linesConfirmed=false;renderOpts();updateLineBtn();}
+$("countdownSeg").addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b)return;
+  Array.prototype.forEach.call(this.children,function(x){x.classList.toggle("on",x===b);});
+  live.countdown=Number(b.dataset.cd);
+});
+
+/* ===== 標線（手動拖曳，歸一化 x） ===== */
+var lineX={fly10:[0.22,0.78], "505":[0.30,0.72], shuffle:[0.25,0.75]};
+var linesConfirmed=false;
+function dirSign(){
+  if(curTest==="shuffle")return opts.shufDir==="R"?1:-1;
+  return opts.dir==="lr"?1:-1;
+}
+function lineRoles(){
+  /* 依跑向決定哪條是起點線、哪條是終點/轉向線；標籤跟著跑向走 */
+  var xs=lineX[curTest].slice().sort(function(a,b){return a-b;});
+  var s=dirSign();
+  var first=s>0?xs[0]:xs[1], second=s>0?xs[1]:xs[0];
+  var labels=curTest==="fly10"?["10m 線","20m 線"]:curTest==="505"?["計時線","轉向線"]:["起點線","終點線"];
+  return [{x:first,label:labels[0],role:"start"},{x:second,label:labels[1],role:"end"}];
+}
+function toggleLines(){
+  linesConfirmed=!linesConfirmed;
+  updateLineBtn();
+  hudFlash(linesConfirmed?"標線已鎖定":"拖曳黃線對齊地上標記");
+}
+function updateLineBtn(){
+  var b=$("lineBtn");if(!b)return;
+  b.textContent=linesConfirmed?"重新標線":"確認標線";
+}
+
+/* ===== 即時相機 ===== */
+var live={stream:null,running:false,gen:0,phase:"idle",countdown:5,
+  samples:[],events:{},lastPts:null,lastMeta:null,camFps:0,infMs:0,
+  cdTimer:null,phaseSince:0,stableSince:0,spokenReady:false,result:null};
+function hudFlash(msg,holdMs){
+  var el=$("hudMsg");el.textContent=msg;el.classList.remove("hidden");
+  if(live._flashT)clearTimeout(live._flashT);
+  if(holdMs!==0)live._flashT=setTimeout(function(){el.classList.add("hidden");},holdMs||2600);
+}
+function startCamera(){
+  if(live.running)return;
+  if(!sessions){
+    loadModels(true).then(function(){startCamera();}).catch(function(){
+      showLiveNotice("AI 模型尚未載入成功，請先完成上方步驟 2 再開啟相機。");
+    });
+    showLiveNotice("AI 模型載入中，載入完成後自動開啟相機…");
+    return;
+  }
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    showLiveNotice("此瀏覽器不支援相機，請用手機 Chrome／Safari 開啟。");return;
+  }
+  navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},
+    width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:60}},audio:false})
+  .then(function(stream){
+    live.stream=stream;live.running=true;live.gen++;
+    live.phase="idle";live.samples=[];live.events={};live.spokenReady=false;
+    resetTracking();
+    var v=$("liveVideo");v.srcObject=stream;
+    $("liveOverlay").classList.add("on");
+    updateLineBtn();updateStartBtn();
+    hudFlash(linesConfirmed?"標線已鎖定，按「開始量測」":"先拖曳黃線對齊地上標記，再按「確認標線」",4200);
+    countCamFps(live.gen);
+    liveLoop(live.gen);
+  }).catch(function(err){
+    showLiveNotice("相機開啟失敗："+errText(err)+"（請允許相機權限，並確認使用 HTTPS 連結）");
+  });
+}
+function showLiveNotice(msg){var n=$("liveNotice");n.textContent=msg;n.classList.remove("hidden");}
+function stopCamera(){
+  live.running=false;live.gen++;
+  if(live.cdTimer){clearInterval(live.cdTimer);live.cdTimer=null;}
+  finishRecording("stop");
+  if(live.stream){live.stream.getTracks().forEach(function(t){t.stop();});live.stream=null;}
+  $("liveVideo").srcObject=null;
+  $("liveOverlay").classList.remove("on");
+  live.phase="idle";
+}
+function countCamFps(gen){
+  var v=$("liveVideo"),frames=0,t0=performance.now();
+  if(!v.requestVideoFrameCallback)return;
+  function cb(){
+    if(!live.running||gen!==live.gen)return;
+    frames++;
+    var now=performance.now();
+    if(now-t0>=1000){live.camFps=Math.round(frames*1000/(now-t0));frames=0;t0=now;}
+    v.requestVideoFrameCallback(cb);
+  }
+  v.requestVideoFrameCallback(cb);
+}
+function coverMap(){
+  /* video object-fit:cover 的歸一化座標 ↔ 畫面像素對照 */
+  var v=$("liveVideo"),cw=$("liveCanvas").clientWidth,ch=$("liveCanvas").clientHeight;
+  var vw=v.videoWidth||16,vh=v.videoHeight||9;
+  var scale=Math.max(cw/vw,ch/vh),dw=vw*scale,dh=vh*scale;
+  return {ox:(cw-dw)/2,oy:(ch-dh)/2,dw:dw,dh:dh,cw:cw,ch:ch,aspect:vw/vh};
+}
+function liveLoop(gen){
+  if(!live.running||gen!==live.gen)return;
+  var v=$("liveVideo");
+  if(v.readyState<2||!v.videoWidth){requestAnimationFrame(function(){liveLoop(gen);});return;}
+  var t0=performance.now();
+  poseTracked(v,v.videoWidth,v.videoHeight).then(function(pts){
+    if(!live.running||gen!==live.gen)return;
+    live.infMs=live.infMs*0.8+(performance.now()-t0)*0.2;
+    live.lastPts=pts;live.lastMeta=pts._meta;
+    feedFrame(pts,performance.now()/1000);
+    drawOverlay(pts);
+    drawComposite(pts);
+    requestAnimationFrame(function(){liveLoop(gen);});
+  }).catch(function(){
+    if(live.running&&gen===live.gen)requestAnimationFrame(function(){liveLoop(gen);});
+  });
+}
+function pelvisOf(pts){
+  var a=pts[11],b=pts[12];
+  if(a.conf<0.2&&b.conf<0.2)return null;
+  if(a.conf<0.2)return {x:b.x,y:b.y};
+  if(b.conf<0.2)return {x:a.x,y:a.y};
+  return {x:(a.x+b.x)/2,y:(a.y+b.y)/2};
+}
+var KP_NAMES={5:"左肩",6:"右肩",11:"左髖",12:"右髖",13:"左膝",14:"右膝",15:"左踝",16:"右踝"};
+var REQ_KP=[5,6,11,12,13,14,15,16];
+function positioning(pts){
+  /* 明確定位判定：①標線 ②必要關節入鏡 ③信心 ④穩定（FLY10 不要求穩定，人是飛行通過） */
+  var meta=pts?pts._meta:null,person=!!(meta&&meta.person);
+  var missing=[],confSum=0,confMin=1;
+  if(pts)REQ_KP.forEach(function(i){
+    var p=pts[i];confSum+=p.conf;confMin=Math.min(confMin,p.conf);
+    if(p.conf<0.3||p.x<0.02||p.x>0.98||p.y<0.02||p.y>0.99)missing.push(KP_NAMES[i]);
+  });
+  var confAvg=pts?confSum/REQ_KP.length:0;
+  var now=performance.now()/1000;
+  var recent=live.samples.filter(function(s){return now-s.t<0.9;});
+  var stable=false;
+  if(person&&recent.length>=8){
+    var mx=0,my=0;recent.forEach(function(s){mx+=s.px;my+=s.py;});
+    mx/=recent.length;my/=recent.length;
+    var sd=0;recent.forEach(function(s){sd+=(s.px-mx)*(s.px-mx)+(s.py-my)*(s.py-my);});
+    stable=Math.sqrt(sd/recent.length)<0.012;
+  }
+  var needStable=curTest!=="fly10";
+  var blockers=[];
+  if(!linesConfirmed)blockers.push("標線未確認");
+  if(needStable&&!person)blockers.push("尚未偵測到人");
+  if(needStable&&person&&missing.length)blockers.push(missing.join("、")+"未入鏡");
+  if(needStable&&person&&confMin<0.3)blockers.push("信心不足（最低 "+Math.round(confMin*100)+"%，需 ≥30%）");
+  if(needStable&&person&&!stable)blockers.push("尚未站穩");
+  return {person:person,missing:missing,confAvg:confAvg,confMin:pts?confMin:0,
+    stable:stable,needStable:needStable,blockers:blockers,ready:blockers.length===0};
+}
+function renderHudPos(pos){
+  var el=$("hudPos");
+  function mark(ok){return ok?'<span class="ok">✓</span>':'<span class="no">✗</span>';}
+  var h="<b>"+testById(curTest).name+"</b><br>";
+  h+=mark(linesConfirmed)+" ①標線"+(linesConfirmed?"已鎖定":"未確認（拖曳黃線對齊地上標記）")+"<br>";
+  if(pos.needStable){
+    h+=mark(pos.person&&!pos.missing.length)+" ②必要關節入鏡"+(pos.person?(pos.missing.length?"（缺："+pos.missing.join("、")+"）":"（肩髖膝踝）"):"（未偵測到人）")+"<br>";
+    h+=mark(pos.person&&pos.confMin>=0.3)+" ③信心 平均 "+Math.round(pos.confAvg*100)+"%・最低 "+Math.round(pos.confMin*100)+"%（需 ≥30%）<br>";
+    h+=mark(pos.stable)+" ④穩定"+(pos.stable?"（已站穩）":"（起始姿勢保持不動）")+"<br>";
+  }else{
+    h+=mark(pos.person)+" ②骨架"+(pos.person?"已偵測到人，信心平均 "+Math.round(pos.confAvg*100)+"%":"等待受測者入鏡（飛行通過即可）")+"<br>";
+  }
+  if(pos.ready)h+='<span class="ready">✓ 已就定位</span>';
+  else h+="卡在："+pos.blockers[0];
+  el.innerHTML=h;
+  $("hudStat").innerHTML=(live.camFps?"相機 "+live.camFps+" fps<br>":"")
+    +"推論 "+Math.round(live.infMs)+" ms/幀<br>"+phaseLabel();
+}
+function phaseLabel(){
+  return {idle:"待機",countdown:"倒數中",waitReady:"等待就定位",armed:"請開始（等待過線）",
+    running:"計時中…",done:"完成"}[live.phase]||live.phase;
+}
+function updateStartBtn(){
+  var b=$("startBtn");
+  b.textContent=(live.phase==="idle"||live.phase==="done")?"開始量測":"停止量測";
+}
+function onStartBtn(){
+  if(live.phase==="idle"||live.phase==="done")startMeasure();
+  else stopMeasure("已停止量測");
+}
+function startMeasure(){
+  var pos=positioning(live.lastPts);
+  if(!linesConfirmed){hudFlash("先拖曳黃線對齊地上標記，按「確認標線」再開始",3600);return;}
+  live.samples=[];live.events={};live.spokenReady=false;live.result=null;
+  live.phase="countdown";live.phaseSince=performance.now()/1000;
+  updateStartBtn();
+  speak("就定位，倒數");
+  var remain=live.countdown;
+  hudFlash(String(remain),0);
+  if(live.cdTimer)clearInterval(live.cdTimer);
+  live.cdTimer=setInterval(function(){
+    remain--;
+    if(remain>0){hudFlash(String(remain),0);if(remain<=3)speak(spokenNum(remain,0));return;}
+    clearInterval(live.cdTimer);live.cdTimer=null;
+    $("hudMsg").classList.add("hidden");
+    live.phase=(curTest==="fly10")?"armed":"waitReady";
+    live.phaseSince=performance.now()/1000;
+    if(live.phase==="armed")armReady();
+    updateStartBtn();
+  },1000);
+}
+function armReady(){
+  live.phase="armed";live.phaseSince=performance.now()/1000;
+  if(!live.spokenReady){speak("請開始");live.spokenReady=true;}
+  hudFlash("請開始",3000);
+  startRecording();
+  updateStartBtn();
+}
+function stopMeasure(msg){
+  if(live.cdTimer){clearInterval(live.cdTimer);live.cdTimer=null;}
+  live.phase="idle";live.events={};
+  finishRecording("stop");
+  hudFlash(msg||"已停止",2600);
+  updateStartBtn();
+}
+function crossT(prev,cur,lineX,s){
+  /* 骨盆 x 沿方向 s 穿越 lineX 的插值時刻，未穿越回 null */
+  var a=(prev.px-lineX)*s,b=(cur.px-lineX)*s;
+  if(a<0&&b>=0&&cur.px!==prev.px){
+    var f=(lineX-prev.px)/(cur.px-prev.px);
+    return prev.t+(cur.t-prev.t)*f;
+  }
+  return null;
+}
+function feedFrame(pts,t){
+  var pel=pelvisOf(pts);
+  var person=!!(pts._meta&&pts._meta.person);
+  if(person&&pel){
+    var sub={};REQ_KP.forEach(function(i){sub[i]={x:pts[i].x,y:pts[i].y,conf:pts[i].conf};});
+    live.samples.push({t:t,px:pel.x,py:pel.y,kp:sub});
+    while(live.samples.length&&t-live.samples[0].t>40)live.samples.shift();
+  }
+  var pos=positioning(pts);
+  if(!live._hudT||t-live._hudT>0.25){live._hudT=t;renderHudPos(pos);}
+  var roles=lineRoles(),s=dirSign(),ev=live.events;
+  var n=live.samples.length;
+  var prev=n>=2?live.samples[n-2]:null,cur=n>=1?live.samples[n-1]:null;
+  if(live.phase==="waitReady"){
+    if(pos.ready)armReady();
+    else if(t-live.phaseSince>30)stopMeasure("等待就定位逾時（"+pos.blockers[0]+"），請重新開始");
+    return;
+  }
+  if(live.phase==="armed"){
+    if(prev&&cur&&cur.t===t){
+      var t1=crossT(prev,cur,roles[0].x,s);
+      if(t1!=null){
+        ev.t1=t1;live.phase="running";live.phaseSince=t;
+        hudFlash("計時中…",0);
+      }
+    }
+    if(live.phase==="armed"&&t-live.phaseSince>30)stopMeasure("等待過線逾時，請重新開始");
+    return;
+  }
+  if(live.phase==="running"&&prev&&cur&&cur.t===t){
+    if(curTest==="505"){
+      if(!ev.reachedTurn&&(cur.px-roles[1].x)*s>=-0.02)ev.reachedTurn=t;
+      if(ev.reachedTurn&&!ev.t2){
+        var t2=crossT(prev,cur,roles[0].x,-s);
+        if(t2!=null&&t2>ev.t1+0.3){ev.t2=t2;finishMeasure();}
+      }
+    }else{
+      var te=crossT(prev,cur,roles[1].x,s);
+      if(te!=null&&te>ev.t1+0.15){ev.t2=te;finishMeasure();}
+    }
+    if(live.phase==="running"&&t-live.phaseSince>15)
+      stopMeasure(curTest==="505"?"未完成轉向回線，請確認轉向腳踩到轉向線後衝回":"未通過終點線，請重新開始");
+  }
+}
+
+/* ===== 動作指標（Movement Quality，影像估計） ===== */
+function angAt(a,b,c,aspect){
+  var v1={x:(a.x-b.x)*aspect,y:a.y-b.y},v2={x:(c.x-b.x)*aspect,y:c.y-b.y};
+  var d1=Math.hypot(v1.x,v1.y),d2=Math.hypot(v2.x,v2.y);
+  if(!d1||!d2)return null;
+  var cos=Math.max(-1,Math.min(1,(v1.x*v2.x+v1.y*v2.y)/(d1*d2)));
+  return Math.acos(cos)*180/Math.PI;
+}
+function midKp(kp,i,j){return {x:(kp[i].x+kp[j].x)/2,y:(kp[i].y+kp[j].y)/2};}
+function avgOf(arr){return arr.length?arr.reduce(function(a,b){return a+b;},0)/arr.length:null;}
+function countSteps(samples){
+  /* 左右踝各自數「最低點」峰值（接近地面＝觸地估計），相加為步數 */
+  var total=0;
+  [15,16].forEach(function(idx){
+    var sig=samples.map(function(s){return {t:s.t,v:s.kp[idx].y};});
+    var lastT=-9;
+    for(var i=2;i<sig.length-2;i++){
+      var v=sig[i].v;
+      if(v>=sig[i-1].v&&v>=sig[i+1].v&&v>sig[i-2].v&&v>sig[i+2].v
+        &&v-Math.min(sig[i-2].v,sig[i+2].v)>0.015&&sig[i].t-lastT>0.16){
+        total++;lastT=sig[i].t;
+      }
+    }
+  });
+  return total;
+}
+function movementMetrics(samples,t1,t2,aspect){
+  var win=samples.filter(function(s){return s.t>=t1&&s.t<=t2;});
+  var m={frames:win.length};
+  if(win.length<3)return m;
+  var s=dirSign(),leans=[],kneeFlex=[],hipFlex=[];
+  win.forEach(function(sm){
+    var kp=sm.kp,sh=midKp(kp,5,6),pel={x:sm.px,y:sm.py};
+    var dx=(sh.x-pel.x)*aspect*s,dy=pel.y-sh.y;
+    if(dy>0.02)leans.push(Math.atan2(dx,dy)*180/Math.PI);
+    [13,14].forEach(function(k){
+      var hip=k===13?11:12,ank=k===13?15:16;
+      var ka=angAt(kp[hip],kp[k],kp[ank],aspect);
+      if(ka!=null)kneeFlex.push(180-ka);
+      var ha=angAt(kp[k===13?5:6],kp[hip],kp[k],aspect);
+      if(ha!=null)hipFlex.push(180-ha);
+    });
+  });
+  m.trunkLean=avgOf(leans);
+  m.kneeFlexAvg=avgOf(kneeFlex);
+  m.hipFlexAvg=avgOf(hipFlex);
+  m.steps=countSteps(win);
+  var dur=t2-t1;
+  m.stepFreq=(m.steps&&dur>0)?m.steps/dur:null;
+  var pys=win.map(function(x){return x.py;});
+  m.pelvisBounce=Math.max.apply(null,pys)-Math.min.apply(null,pys);
+  if(curTest==="505"){
+    /* 轉向時刻：骨盆沿方向最遠點；取其 ±0.35s 窗口算轉向腳膝屈曲與支撐腳位置 */
+    var ext=win[0];win.forEach(function(x){if((x.px-ext.px)*s>0)ext=x;});
+    m.turnT=ext.t;
+    var tw=samples.filter(function(x){return Math.abs(x.t-ext.t)<=0.35;});
+    var side=opts.side,hip=side==="L"?11:12,knee=side==="L"?13:14,ank=side==="L"?15:16;
+    var flex=[],footAhead=[];
+    tw.forEach(function(sm){
+      var ka=angAt(sm.kp[hip],sm.kp[knee],sm.kp[ank],aspect);
+      if(ka!=null)flex.push(180-ka);
+      var leg=Math.hypot((sm.kp[knee].x-sm.kp[hip].x)*aspect,sm.kp[knee].y-sm.kp[hip].y)
+             +Math.hypot((sm.kp[ank].x-sm.kp[knee].x)*aspect,sm.kp[ank].y-sm.kp[knee].y);
+      if(leg>0.05)footAhead.push((sm.kp[ank].x-sm.px)*aspect*s/leg);
+    });
+    m.turnKneeFlexMax=flex.length?Math.max.apply(null,flex):null;
+    m.footAheadRatio=avgOf(footAhead);
+  }
+  return m;
+}
+function optLabel(){
+  if(curTest==="fly10")return opts.dir==="lr"?"左→右":"右→左";
+  if(curTest==="505")return (opts.side==="L"?"左腳轉向":"右腳轉向")+"・"+(opts.dir==="lr"?"左→右":"右→左");
+  return (opts.shufDir==="R"?"向右":"向左")+"・"+opts.dist+"m";
+}
+function recordKey(r){
+  if(r.test==="fly10")return "fly10";
+  if(r.test==="505")return "505"+r.side;
+  return "shuf"+r.shufDir;
+}
+function buildPerf(test,t1,t2,ev){
+  var time=t2-t1,p={time:time};
+  if(test==="fly10"){p.dist=10;p.vel=10/time;p.kmh=p.vel*3.6;}
+  if(test==="shuffle"){p.dist=opts.dist;p.vel=opts.dist/time;p.kmh=p.vel*3.6;}
+  if(test==="505"&&ev&&ev.turnT){p.entry=ev.turnT-t1;p.exit=t2-ev.turnT;}
+  return p;
+}
+function finishMeasure(){
+  var ev=live.events;
+  var aspect=($("liveVideo").videoWidth||16)/($("liveVideo").videoHeight||9);
+  var move=movementMetrics(live.samples,ev.t1,ev.t2,aspect);
+  if(curTest==="505")ev.turnT=move.turnT;
+  var perf=buildPerf(curTest,ev.t1,ev.t2,ev);
+  if(move.stepFreq&&perf.vel)move.stride=perf.vel/move.stepFreq;
+  var r={id:Date.now(),at:new Date().toISOString(),test:curTest,
+    testName:testById(curTest).name,opt:optLabel(),side:opts.side,shufDir:opts.shufDir,
+    perf:perf,move:move,t1:ev.t1,t2:ev.t2,turnT:ev.turnT||null,adj:0};
+  live.result=r;records.push(r);
+  live.phase="done";updateStartBtn();
+  hudFlash(perf.time.toFixed(2)+" 秒",4200);
+  speak(spokenNum(perf.time,2));
+  setTimeout(function(){finishRecording("done");},1200);
+  showResult(r);
+}
+function fmt(v,dec,unit){return v==null||isNaN(v)?"—":Number(v).toFixed(dec)+(unit||"");}
+function perfRows(r){
+  var p=r.perf,rows=[["完成時間",fmt(p.time,2," 秒")]];
+  if(r.test==="fly10")rows.push(["飛行段距離","10 m（10→20m）"],["平均速度",fmt(p.vel,2," m/s")],["平均速度",fmt(p.kmh,1," km/h")]);
+  if(r.test==="shuffle")rows.push(["側移距離",p.dist+" m"],["平均速度",fmt(p.vel,2," m/s")],["平均速度",fmt(p.kmh,1," km/h")]);
+  if(r.test==="505"){rows.push(["去程（計時線→轉向）",fmt(p.entry,2," 秒")],["回程（轉向→計時線）",fmt(p.exit,2," 秒")]);}
+  return rows;
+}
+function moveRows(r){
+  var m=r.move,rows=[];
+  if(r.test==="fly10"){
+    rows.push(["軀幹前傾（平均）",fmt(m.trunkLean,1,"°")],
+      ["步頻（估計）",fmt(m.stepFreq,2," 步/秒")],
+      ["步幅（估計）",fmt(m.stride,2," m")],
+      ["膝屈曲（平均）",fmt(m.kneeFlexAvg,0,"°")],
+      ["髖屈曲（平均）",fmt(m.hipFlexAvg,0,"°")]);
+  }else if(r.test==="505"){
+    rows.push(["轉向腳膝屈曲（最大）",fmt(m.turnKneeFlexMax,0,"°")],
+      ["支撐腳相對骨盆（腿長比）",fmt(m.footAheadRatio,2,"")],
+      ["軀幹傾斜（平均）",fmt(m.trunkLean,1,"°")],
+      ["髖屈曲（平均）",fmt(m.hipFlexAvg,0,"°")]);
+  }else{
+    rows.push(["髖屈曲（平均）",fmt(m.hipFlexAvg,0,"°")],
+      ["膝屈曲（平均）",fmt(m.kneeFlexAvg,0,"°")],
+      ["軀幹側傾（平均）",fmt(m.trunkLean,1,"°")],
+      ["骨盆上下起伏（畫面比例）",fmt(m.pelvisBounce,3,"")],
+      ["步數（估計）",m.steps!=null?String(m.steps):"—"]);
+  }
+  return rows;
+}
+function kvHtml(rows){
+  return rows.map(function(r){return '<div class="kv"><span>'+r[0]+'</span><b>'+r[1]+'</b></div>';}).join("");
+}
+function showResult(r){
+  $("resultCard").classList.remove("hidden");
+  $("resultBox").innerHTML=
+    '<div class="bigresult"><div class="num">'+r.perf.time.toFixed(2)+'<span class="unit"> 秒</span></div>'
+    +'<div class="muted">'+esc(r.testName)+'｜'+esc(r.opt)+(r.adj?'｜事件時間已微調':'')+'</div></div>'
+    +'<div class="split"><div class="splitbox perf"><h3>Performance 表現數據</h3>'+kvHtml(perfRows(r))+'</div>'
+    +'<div class="splitbox"><h3>Movement Quality 動作品質（影像估計）</h3>'+kvHtml(moveRows(r))+'</div></div>'
+    +'<p class="muted" style="margin-top:10px">'+DISCLAIMER+'</p>';
+  $("adjRow").innerHTML='<span class="muted">事件時間微調（人工修正過線時刻）：</span>'
+    +'<button class="btn alt sm" onclick="adjustEvent(\'t1\',-0.01)">起點 −0.01s</button>'
+    +'<button class="btn alt sm" onclick="adjustEvent(\'t1\',0.01)">起點 +0.01s</button>'
+    +'<button class="btn alt sm" onclick="adjustEvent(\'t2\',-0.01)">終點 −0.01s</button>'
+    +'<button class="btn alt sm" onclick="adjustEvent(\'t2\',0.01)">終點 +0.01s</button>';
+}
+function adjustEvent(which,delta){
+  var r=live.result;if(!r)return;
+  r[which]+=delta;r.adj=(r.adj||0)+1;
+  if(r.t2-r.t1<0.1){r[which]-=delta;return;}
+  r.perf=buildPerf(r.test,r.t1,r.t2,{turnT:r.turnT});
+  if(r.move.stepFreq&&r.perf.vel)r.move.stride=r.perf.vel/r.move.stepFreq;
+  showResult(r);
+}
+
+/* ===== 畫面繪製（骨架＋標線＋骨盆軌跡） ===== */
+function drawScene(ctx,map,pts,forRecord){
+  var roles=lineRoles(),s=dirSign();
+  function X(nx){return map.ox+nx*map.dw;}
+  function Y(ny){return map.oy+ny*map.dh;}
+  /* 標線 */
+  roles.forEach(function(L,i){
+    ctx.strokeStyle=linesConfirmed?"#facc15":"#fde047";
+    ctx.lineWidth=forRecord?5:4;ctx.setLineDash([14,9]);
+    ctx.beginPath();ctx.moveTo(X(L.x),0);ctx.lineTo(X(L.x),map.ch);ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle="rgba(20,8,40,.72)";
+    var label=L.label+(linesConfirmed?"":"（可拖曳）");
+    ctx.font="700 "+(forRecord?30:15)+"px 'Noto Sans TC',sans-serif";
+    var w=ctx.measureText(label).width+18;
+    var lx=Math.max(4,Math.min(map.cw-w-4,X(L.x)-w/2));
+    ctx.fillRect(lx,forRecord?64:54,w,forRecord?44:26);
+    ctx.fillStyle="#fde047";ctx.textAlign="center";ctx.textBaseline="middle";
+    ctx.fillText(label,lx+w/2,(forRecord?64:54)+(forRecord?22:13));
+    /* 方向箭頭 */
+    ctx.fillStyle="#fde047";
+    var ay=map.ch-(forRecord?110:86),ax=X(L.x);
+    ctx.beginPath();
+    ctx.moveTo(ax+s*(forRecord?26:16),ay);
+    ctx.lineTo(ax-s*(forRecord?14:9),ay-(forRecord?13:8));
+    ctx.lineTo(ax-s*(forRecord?14:9),ay+(forRecord?13:8));
+    ctx.closePath();ctx.fill();
+  });
+  if(!pts)return;
+  var draw=pts._draw||pts,person=pts._meta&&pts._meta.person;
+  /* 骨盆軌跡 */
+  var now=performance.now()/1000;
+  ctx.strokeStyle="rgba(124,252,154,.85)";ctx.lineWidth=forRecord?4:3;
+  ctx.beginPath();var started=false;
+  live.samples.forEach(function(sm){
+    if(now-sm.t>2.5)return;
+    if(!started){ctx.moveTo(X(sm.px),Y(sm.py));started=true;}
+    else ctx.lineTo(X(sm.px),Y(sm.py));
+  });
+  if(started)ctx.stroke();
+  /* 骨架 */
+  ctx.strokeStyle=person?"#a78bfa":"rgba(167,139,250,.45)";
+  ctx.lineWidth=forRecord?6:4;ctx.lineCap="round";
+  BONES.forEach(function(b){
+    var a=draw[b[0]],c=draw[b[1]];
+    if(!a||!c||a.conf<0.15||c.conf<0.15)return;
+    ctx.beginPath();ctx.moveTo(X(a.x),Y(a.y));ctx.lineTo(X(c.x),Y(c.y));ctx.stroke();
+  });
+  ctx.fillStyle="#fff";
+  REQ_KP.forEach(function(i){
+    var p=draw[i];if(!p||p.conf<0.15)return;
+    ctx.beginPath();ctx.arc(X(p.x),Y(p.y),forRecord?7:4.5,0,7);ctx.fill();
+  });
+  var pel=pelvisOf(draw);
+  if(pel){
+    ctx.fillStyle="#7CFC9A";ctx.strokeStyle="#14532d";ctx.lineWidth=2;
+    ctx.beginPath();ctx.arc(X(pel.x),Y(pel.y),forRecord?11:8,0,7);ctx.fill();ctx.stroke();
+  }
+}
+function drawOverlay(pts){
+  var cv=$("liveCanvas"),dpr=Math.min(window.devicePixelRatio||1,2);
+  var cw=cv.clientWidth,ch=cv.clientHeight;
+  if(cv.width!==Math.round(cw*dpr)||cv.height!==Math.round(ch*dpr)){
+    cv.width=Math.round(cw*dpr);cv.height=Math.round(ch*dpr);
+  }
+  var ctx=cv.getContext("2d");
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,cw,ch);
+  drawScene(ctx,coverMap(),pts,false);
+}
+/* 標線拖曳 */
+(function(){
+  var cv=null,dragIdx=-1;
+  function pos(e){
+    var r=cv.getBoundingClientRect();
+    return {x:e.clientX-r.left,y:e.clientY-r.top};
+  }
+  document.addEventListener("DOMContentLoaded",function(){});
+  window.addEventListener("load",function(){
+    cv=$("liveCanvas");
+    cv.addEventListener("pointerdown",function(e){
+      if(linesConfirmed||live.phase==="running")return;
+      var map=coverMap(),p=pos(e);
+      dragIdx=-1;
+      lineX[curTest].forEach(function(x,i){
+        if(Math.abs(map.ox+x*map.dw-p.x)<40)dragIdx=i;
+      });
+      if(dragIdx>=0)cv.setPointerCapture(e.pointerId);
+    });
+    cv.addEventListener("pointermove",function(e){
+      if(dragIdx<0)return;
+      var map=coverMap(),p=pos(e);
+      var nx=(p.x-map.ox)/map.dw;
+      lineX[curTest][dragIdx]=Math.max(0.03,Math.min(0.97,nx));
+      if(live.lastPts)drawOverlay(live.lastPts);
+    });
+    ["pointerup","pointercancel"].forEach(function(ev){
+      cv.addEventListener(ev,function(){dragIdx=-1;});
+    });
+  });
+})();
+
+/* ===== 過程影片（相機＋骨架＋標線＋數據面板） ===== */
+var rec={mr:null,chunks:[],url:null,blob:null,canvas:null,ctx:null,t0:0,timer:null,name:""};
+function pickMime(){
+  var cands=["video/mp4;codecs=avc1","video/mp4","video/webm;codecs=vp9","video/webm"];
+  if(typeof MediaRecorder==="undefined")return null;
+  for(var i=0;i<cands.length;i++)if(MediaRecorder.isTypeSupported(cands[i]))return cands[i];
+  return "";
+}
+function startRecording(){
+  var mime=pickMime();
+  if(mime===null)return;
+  finishRecording("discard");
+  var v=$("liveVideo");
+  var W=1280,H=Math.round(1280*(v.videoHeight||9)/(v.videoWidth||16));
+  H=Math.max(360,Math.min(1280,H));
+  rec.canvas=document.createElement("canvas");rec.canvas.width=W;rec.canvas.height=H;
+  rec.ctx=rec.canvas.getContext("2d");
+  rec.chunks=[];rec.blob=null;
+  if(rec.url){URL.revokeObjectURL(rec.url);rec.url=null;}
+  try{
+    rec.mr=new MediaRecorder(rec.canvas.captureStream(30),
+      mime?{mimeType:mime,videoBitsPerSecond:8000000}:{videoBitsPerSecond:8000000});
+  }catch(e){rec.mr=null;return;}
+  rec.mr.ondataavailable=function(e){if(e.data&&e.data.size)rec.chunks.push(e.data);};
+  rec.mr.onstop=function(){
+    if(rec.chunks.length){
+      rec.blob=new Blob(rec.chunks,{type:rec.mr.mimeType||"video/mp4"});
+      rec.url=URL.createObjectURL(rec.blob);
+    }
+    updateRecBtn();
+  };
+  var d=new Date();
+  rec.name="SPEED_"+curTest+"_"+d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")
+    +String(d.getDate()).padStart(2,"0")+"_"+String(d.getHours()).padStart(2,"0")
+    +String(d.getMinutes()).padStart(2,"0")+String(d.getSeconds()).padStart(2,"0");
+  rec.t0=Date.now();
+  rec.mr.start(250);
+  updateRecBtn();
+  rec.timer=setInterval(function(){
+    updateRecBtn();
+    if(Date.now()-rec.t0>180000)finishRecording("max");
+  },500);
+}
+function drawComposite(pts){
+  if(!rec.mr||rec.mr.state!=="recording"||!rec.ctx)return;
+  var ctx=rec.ctx,W=rec.canvas.width,H=rec.canvas.height,v=$("liveVideo");
+  ctx.drawImage(v,0,0,W,H);
+  drawScene(ctx,{ox:0,oy:0,dw:W,dh:H,cw:W,ch:H},pts,true);
+  /* 數據面板 */
+  ctx.fillStyle="rgba(20,8,40,.62)";
+  ctx.fillRect(16,16,430,118);
+  ctx.fillStyle="#fff";ctx.textAlign="left";ctx.textBaseline="top";
+  ctx.font="900 34px 'Noto Sans TC',sans-serif";
+  ctx.fillText("Hank Motion Lab SPEED",34,28);
+  ctx.font="700 28px 'Noto Sans TC',sans-serif";
+  var line=testById(curTest).name+"｜"+optLabel()+"｜"+phaseLabel();
+  if(live.phase==="running"&&live.events.t1)
+    line+=" "+(performance.now()/1000-live.events.t1).toFixed(2)+"s";
+  if(live.phase==="done"&&live.result)
+    line+=" "+live.result.perf.time.toFixed(2)+"s";
+  ctx.fillText(line,34,76);
+  ctx.fillStyle="rgba(255,255,255,.75)";
+  ctx.font="500 22px 'Noto Sans TC',sans-serif";
+  ctx.fillText("骨盆中心過線計時・RTMPose 本機分析",34,112-6);
+}
+function finishRecording(reason){
+  if(rec.timer){clearInterval(rec.timer);rec.timer=null;}
+  if(rec.mr&&rec.mr.state==="recording"){
+    if(reason==="discard"){rec.mr.onstop=null;rec.chunks=[];}
+    try{rec.mr.stop();}catch(e){}
+  }
+  if(reason==="discard"){rec.blob=null;if(rec.url){URL.revokeObjectURL(rec.url);rec.url=null;}}
+  updateRecBtn();
+}
+function updateRecBtn(){
+  var b=$("recBtn"),dl=$("dlVideoBtn");
+  var recording=rec.mr&&rec.mr.state==="recording";
+  if(recording){
+    var sec=Math.floor((Date.now()-rec.t0)/1000);
+    b.classList.remove("hidden");b.classList.add("rec");
+    b.textContent="● 錄影中 "+Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0");
+    b.disabled=true;
+  }else if(rec.url){
+    b.classList.remove("hidden","rec");b.disabled=false;
+    b.textContent="下載過程影片";
+  }else{
+    b.classList.add("hidden");b.classList.remove("rec");
+  }
+  if(dl)dl.disabled=!rec.url;
+}
+function downloadProcessVideo(){
+  if(!rec.url)return;
+  var ext=(rec.blob&&rec.blob.type.indexOf("webm")>=0)?"webm":"mp4";
+  var a=document.createElement("a");
+  a.href=rec.url;a.download=rec.name+"."+ext;
+  document.body.appendChild(a);a.click();a.remove();
+}
+
+/* ===== 紀錄／匯出 ===== */
+function renderRecords(){
+  var box=$("recordsBox");
+  if(!records.length){box.innerHTML='<p class="muted">尚無紀錄。完成一次量測後會出現在這裡。</p>';return;}
+  var rows=records.slice().reverse().map(function(r){
+    return "<tr><td>"+new Date(r.at).toLocaleString("zh-TW",{hour12:false})+"</td><td>"
+      +esc(r.testName)+"<br><span class='muted'>"+esc(r.opt)+"</span></td><td><b>"
+      +r.perf.time.toFixed(2)+" 秒</b>"+(r.perf.vel?"<br><span class='muted'>"+r.perf.vel.toFixed(2)+" m/s</span>":"")
+      +"</td><td><button class='btn alt sm' onclick='deleteRecord("+r.id+")'>刪除</button></td></tr>";
+  }).join("");
+  box.innerHTML='<div class="rec-wrap"><table><tr><th>時間</th><th>項目</th><th>成績</th><th></th></tr>'+rows+"</table></div>";
+}
+function deleteRecord(id){records=records.filter(function(r){return r.id!==id;});renderRecords();}
+function clearRecords(){records=[];renderRecords();}
+function downloadText(name,text,type){
+  var blob=new Blob([text],{type:type||"text/plain;charset=utf-8"});
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);
+}
+function exportCSV(){
+  if(!records.length){alert2("尚無紀錄可匯出");return;}
+  var head=["時間","項目","設定","完成時間(s)","平均速度(m/s)","平均速度(km/h)","去程(s)","回程(s)",
+    "軀幹傾斜(°)","步頻(步/s)","步幅(m)","膝屈曲平均(°)","髖屈曲平均(°)",
+    "轉向腳膝屈曲最大(°)","支撐腳腿長比","骨盆起伏","步數"];
+  var lines=[head.join(",")];
+  records.forEach(function(r){
+    var p=r.perf,m=r.move;
+    function n(v,d){return v==null||isNaN(v)?"":Number(v).toFixed(d);}
+    lines.push([new Date(r.at).toLocaleString("zh-TW",{hour12:false}),r.testName,r.opt,
+      n(p.time,2),n(p.vel,2),n(p.kmh,1),n(p.entry,2),n(p.exit,2),
+      n(m.trunkLean,1),n(m.stepFreq,2),n(m.stride,2),n(m.kneeFlexAvg,0),n(m.hipFlexAvg,0),
+      n(m.turnKneeFlexMax,0),n(m.footAheadRatio,2),n(m.pelvisBounce,3),
+      m.steps!=null?m.steps:""].join(","));
+  });
+  downloadText("HankMotionLab_SPEED_紀錄.csv","\ufeff"+lines.join("\n"),"text/csv;charset=utf-8");
+}
+function exportBackup(){
+  downloadText("HankMotionLab_SPEED_備份.json",
+    JSON.stringify({app:"Hank Motion Lab SPEED",version:1,records:records},null,2),
+    "application/json");
+}
+function importBackup(input){
+  var f=input.files&&input.files[0];if(!f)return;
+  f.text().then(function(txt){
+    var data=JSON.parse(txt);
+    if(!data||!Array.isArray(data.records))throw new Error("格式不符");
+    var ids={};records.forEach(function(r){ids[r.id]=1;});
+    var added=0;
+    data.records.forEach(function(r){
+      if(r&&r.test&&r.perf&&!ids[r.id]){records.push(r);added++;}
+    });
+    records.sort(function(a,b){return a.id-b.id;});
+    renderRecords();
+    alert2("匯入完成，新增 "+added+" 筆紀錄。");
+  }).catch(function(e){alert2("匯入失敗："+errText(e));});
+  input.value="";
+}
+function alert2(msg){
+  var n=$("liveNotice");n.textContent=msg;n.classList.remove("hidden");
+  n.scrollIntoView({behavior:"smooth",block:"center"});
+}
+
+/* ===== 報告 ===== */
+var REPORT_KEYS=[
+ {key:"fly10",label:"FLY10 飛行速度（10→20m）"},
+ {key:"505L",label:"505 左腳轉向"},
+ {key:"505R",label:"505 右腳轉向"},
+ {key:"shufR",label:"Lateral Shuffle 向右"},
+ {key:"shufL",label:"Lateral Shuffle 向左"}
+];
+function bestOf(key){
+  var list=records.filter(function(r){return recordKey(r)===key;});
+  if(!list.length)return null;
+  return list.reduce(function(a,b){return b.perf.time<a.perf.time?b:a;});
+}
+function lrDiff(a,b){
+  if(!a||!b)return null;
+  return Math.abs(a.perf.time-b.perf.time)/Math.min(a.perf.time,b.perf.time)*100;
+}
+function renderReport(){
+  var box=$("reportBox");
+  var html='<p class="muted">Hank Motion Lab SPEED｜'+new Date().toLocaleString("zh-TW",{hour12:false})+'</p>';
+  REPORT_KEYS.forEach(function(k){
+    var r=bestOf(k.key);
+    html+='<div class="splitbox" style="margin-bottom:10px"><h3>'+k.label+'</h3>';
+    if(!r)html+='<p class="muted" style="margin:0">未檢測</p>';
+    else{
+      html+='<div class="bigresult" style="text-align:left"><span class="num" style="font-size:2rem">'
+        +r.perf.time.toFixed(2)+'<span class="unit"> 秒（最佳）</span></span></div>'
+        +'<div class="split"><div><h3 style="color:var(--accent2)">Performance</h3>'+kvHtml(perfRows(r))
+        +'</div><div><h3>Movement Quality</h3>'+kvHtml(moveRows(r))+'</div></div>';
+    }
+    html+="</div>";
+  });
+  var d505=lrDiff(bestOf("505L"),bestOf("505R"));
+  var dShuf=lrDiff(bestOf("shufL"),bestOf("shufR"));
+  html+='<div class="splitbox"><h3>左右差</h3>'
+    +kvHtml([["505 左右差",d505==null?"—（左右都測完才計算）":d505.toFixed(1)+"%"],
+             ["Shuffle 左右差",dShuf==null?"—（左右都測完才計算）":dShuf.toFixed(1)+"%"]])
+    +"</div>";
+  html+='<p class="muted" style="margin-top:12px">'+DISCLAIMER+'</p>'
+    +'<div class="qr-row" style="justify-content:flex-start">'
+    +'<span class="line-qr-wrap"><span class="line-qr" data-line-qr></span><span><b>LINE 官方 @oos1684u</b><br><span class="muted">掃描 QR Code 加入</span></span></span>'
+    +'<span class="line-qr-wrap"><span class="line-qr" data-ig-qr></span><span><b>官方 IG @HANKPERFORMANCELAB</b><br><span class="muted">掃描 QR Code 追蹤</span></span></span>'
+    +"</div>";
+  box.innerHTML=html;
+  Array.prototype.forEach.call(box.querySelectorAll("[data-line-qr]"),function(el){el.innerHTML=lineQrSvg();});
+  Array.prototype.forEach.call(box.querySelectorAll("[data-ig-qr]"),function(el,i){el.innerHTML=igQrSvg("r"+i);});
+}
+function reportCanvas(){
+  return new Promise(function(resolve){
+    var W=1080,H=1500,cv=document.createElement("canvas");
+    cv.width=W;cv.height=H;
+    var ctx=cv.getContext("2d");
+    ctx.fillStyle="#f0e9fc";ctx.fillRect(0,0,W,H);
+    var logo=new Image(),qr=new Image(),ig=new Image(),pending=3;
+    function done(){if(--pending===0){draw();resolve(cv);}}
+    logo.onload=done;logo.onerror=done;
+    qr.onload=done;qr.onerror=done;
+    ig.onload=done;ig.onerror=done;
+    logo.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(logoSvg());
+    qr.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(lineQrSvg());
+    ig.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(igQrSvg("c"));
+    function draw(){
+      ctx.fillStyle="#2e1a47";ctx.textAlign="left";ctx.textBaseline="top";
+      ctx.font="900 54px 'Noto Sans TC',sans-serif";
+      ctx.fillText("速度敏捷 SPEED 報告",64,56);
+      ctx.font="500 30px 'Noto Sans TC',sans-serif";ctx.fillStyle="#6d5a8f";
+      ctx.fillText("Hank Motion Lab｜"+new Date().toLocaleString("zh-TW",{hour12:false}),64,128);
+      var y=196;
+      REPORT_KEYS.forEach(function(k){
+        var r=bestOf(k.key);
+        ctx.fillStyle="#fbfaff";
+        ctx.beginPath();ctx.roundRect(56,y,W-112,r?168:104,24);ctx.fill();
+        ctx.strokeStyle="#d9cbf5";ctx.stroke();
+        ctx.fillStyle="#2e1a47";ctx.font="700 34px 'Noto Sans TC',sans-serif";
+        ctx.fillText(k.label,88,y+22);
+        if(!r){
+          ctx.fillStyle="#6d5a8f";ctx.font="500 30px 'Noto Sans TC',sans-serif";
+          ctx.fillText("未檢測",88,y+72);
+          y+=124;
+        }else{
+          ctx.fillStyle="#5b21b6";ctx.font="900 62px 'Noto Sans TC',sans-serif";
+          ctx.fillText(r.perf.time.toFixed(2)+" 秒",88,y+64);
+          ctx.fillStyle="#6d5a8f";ctx.font="500 27px 'Noto Sans TC',sans-serif";
+          var sub=perfRows(r).slice(1).map(function(x){return x[0]+" "+x[1];}).join("｜");
+          ctx.fillText(sub,88,y+138-14);
+          y+=188;
+        }
+      });
+      var d505=lrDiff(bestOf("505L"),bestOf("505R"));
+      var dShuf=lrDiff(bestOf("shufL"),bestOf("shufR"));
+      ctx.fillStyle="#2e1a47";ctx.font="700 32px 'Noto Sans TC',sans-serif";
+      ctx.fillText("左右差　505："+(d505==null?"—":d505.toFixed(1)+"%")
+        +"　Shuffle："+(dShuf==null?"—":dShuf.toFixed(1)+"%"),64,y+8);
+      ctx.fillStyle="#6d5a8f";ctx.font="500 24px 'Noto Sans TC',sans-serif";
+      wrapText(ctx,DISCLAIMER,64,y+64,W-128,34);
+      /* 浮水印放前面：內容畫完後再低透明蓋上；QR 之後才畫，保持可掃。 */
+      ctx.save();ctx.globalAlpha=0.08;
+      try{ctx.drawImage(logo,W/2-380,H/2-380,760,760);}catch(e){}
+      ctx.restore();
+      try{
+        ctx.drawImage(qr,64,H-210,150,150);
+        ctx.drawImage(ig,250,H-210,150,150);
+      }catch(e){}
+      ctx.fillStyle="#2e1a47";ctx.font="700 27px 'Noto Sans TC',sans-serif";
+      ctx.fillText("LINE 官方 @oos1684u",440,H-190);
+      ctx.fillText("官方 IG @HANKPERFORMANCELAB",440,H-140);
+      ctx.fillStyle="#6d5a8f";ctx.font="500 24px 'Noto Sans TC',sans-serif";
+      ctx.fillText("Performance 與 Movement Quality 分開解讀",440,H-92);
+    }
+    function wrapText(ctx,text,x,y,maxW,lh){
+      var line="",yy=y;
+      for(var i=0;i<text.length;i++){
+        if(ctx.measureText(line+text[i]).width>maxW){ctx.fillText(line,x,yy);line="";yy+=lh;}
+        line+=text[i];
+      }
+      if(line)ctx.fillText(line,x,yy);
+    }
+  });
+}
+function downloadReportPNG(){
+  reportCanvas().then(function(cv){
+    cv.toBlob(function(blob){
+      var a=document.createElement("a");
+      a.href=URL.createObjectURL(blob);
+      a.download="HankMotionLab_SPEED_報告.png";
+      document.body.appendChild(a);a.click();
+      setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);
+    },"image/png");
+  });
+}
+function shareReportPNG(){
+  reportCanvas().then(function(cv){
+    cv.toBlob(function(blob){
+      var file=new File([blob],"HankMotionLab_SPEED_報告.png",{type:"image/png"});
+      if(navigator.canShare&&navigator.canShare({files:[file]})){
+        navigator.share({files:[file],title:"Hank Motion Lab SPEED 報告"}).catch(function(){});
+      }else downloadReportPNG();
+    },"image/png");
+  });
+}
+
+/* ===== 初始化 ===== */
+renderItems();
+updateVoiceName();
+if("speechSynthesis" in window){
+  speechSynthesis.onvoiceschanged=updateVoiceName;
+  setTimeout(updateVoiceName,600);
+}
+
+</script>
+</body>
+</html>
