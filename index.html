@@ -86,21 +86,47 @@ th{color:var(--muted);font-weight:700}
 .line-qr-wrap{display:flex;gap:10px;align-items:center;text-align:left}
 .line-qr{display:block;width:84px;height:84px;background:#fff;border-radius:8px;overflow:hidden;flex:none}
 .line-qr svg{width:100%;height:100%;display:block}
-/* ===== 全螢幕即時相機 ===== */
+/* ===== 全螢幕即時相機（橫向操作：手機橫放，距離才夠） =====
+   橫向時說明面板縮小靠左右上角、訊息置於按鍵列上方、按鍵單列不換行，
+   盡量不遮跑道與受測者；直向時顯示轉向提示並停用標線／開始（結束仍可按）。 */
 #liveOverlay{position:fixed;inset:0;background:#000;z-index:60;display:none}
 #liveOverlay.on{display:block}
 #liveVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #liveCanvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
-.hud{position:absolute;background:rgba(20,8,40,.62);color:#fff;border-radius:12px;padding:9px 12px;font-size:.84rem;line-height:1.5;backdrop-filter:blur(3px)}
-#hudPos{top:calc(10px + env(safe-area-inset-top,0px));left:10px;max-width:min(78vw,340px)}
+.hud{position:absolute;z-index:3;pointer-events:none;background:rgba(20,8,40,.62);color:#fff;border-radius:12px;padding:9px 12px;font-size:.84rem;line-height:1.5;backdrop-filter:blur(3px)}
+#hudPos{top:calc(10px + env(safe-area-inset-top,0px));left:calc(10px + env(safe-area-inset-left,0px));max-width:min(78vw,340px)}
 #hudPos .ok{color:#7CFC9A}#hudPos .no{color:#ffb3ab}
 #hudPos .ready{font-weight:900;color:#7CFC9A;font-size:1rem}
-#hudStat{top:calc(10px + env(safe-area-inset-top,0px));right:10px;text-align:right;font-variant-numeric:tabular-nums}
+#hudStat{top:calc(10px + env(safe-area-inset-top,0px));right:calc(10px + env(safe-area-inset-right,0px));text-align:right;font-variant-numeric:tabular-nums}
 #hudMsg{left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top,0px));font-weight:900;font-size:1.05rem;text-align:center;max-width:60vw}
-@media(max-width:640px){#hudMsg{top:auto;bottom:calc(150px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));max-width:92vw}}
-#liveBar{position:absolute;left:0;right:0;bottom:0;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:12px 12px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:linear-gradient(transparent,rgba(0,0,0,.55))}
+#liveBar{position:absolute;z-index:5;left:0;right:0;bottom:0;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:12px calc(12px + env(safe-area-inset-right,0px)) calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))) calc(12px + env(safe-area-inset-left,0px));background:linear-gradient(transparent,rgba(0,0,0,.55))}
 #liveBar .btn{min-height:52px;padding:12px 18px;flex:0 1 auto}
 #liveBar .btn.alt{background:rgba(255,255,255,.88);color:#2e1a47}
+/* 直向：轉向提示蓋住量測畫面（按鍵列在提示上方，結束仍可按），說明面板先收起 */
+#rotatePrompt{position:absolute;inset:0;z-index:4;display:none;align-items:center;justify-content:center;padding:20px 20px 96px;background:rgba(10,4,24,.72);backdrop-filter:blur(3px)}
+#liveOverlay.portrait #rotatePrompt{display:flex}
+#liveOverlay.portrait .hud{display:none!important}
+.rotate-card{max-width:340px;text-align:center;color:#fff}
+.rotate-phone{width:44px;height:76px;margin:0 auto 18px;border:3px solid #fff;border-radius:10px;position:relative;animation:rotatePhone 1.8s ease-in-out infinite}
+.rotate-phone::after{content:"";position:absolute;left:50%;bottom:5px;width:14px;height:3px;border-radius:99px;background:#fff;transform:translateX(-50%)}
+@keyframes rotatePhone{0%,25%{transform:rotate(0)}70%,100%{transform:rotate(90deg)}}
+@media(prefers-reduced-motion:reduce){.rotate-phone{animation:none;transform:rotate(90deg)}}
+.rotate-title{font-size:1.4rem;font-weight:900;margin:0 0 8px}
+.rotate-card p{margin:0;font-size:.95rem;line-height:1.65;color:rgba(255,255,255,.88)}
+/* 橫向：面板與按鍵跟著橫向版面縮小靠邊，中央與下方跑道區留給受測者 */
+@media(orientation:landscape){
+  #hudPos{top:calc(8px + env(safe-area-inset-top,0px));left:calc(8px + env(safe-area-inset-left,0px));max-width:min(44vw,370px);padding:7px 10px;font-size:.8rem;line-height:1.42}
+  #hudStat{top:calc(8px + env(safe-area-inset-top,0px));right:calc(8px + env(safe-area-inset-right,0px));padding:7px 10px;font-size:.78rem;line-height:1.42}
+  #hudMsg{top:auto;bottom:calc(72px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));max-width:min(58vw,560px);padding:7px 14px}
+  #liveBar{flex-wrap:nowrap;gap:8px;padding:8px calc(12px + env(safe-area-inset-right,0px)) calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))) calc(12px + env(safe-area-inset-left,0px))}
+  #liveBar .btn{min-height:48px;padding:10px 16px;white-space:nowrap}
+}
+@media(orientation:landscape) and (max-height:430px){
+  #hudPos{font-size:.76rem;max-width:min(46vw,370px)}
+  #hudStat{font-size:.74rem}
+  #hudMsg{bottom:calc(64px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));font-size:1rem}
+  #liveBar .btn{min-height:44px;padding:8px 14px}
+}
 #recBtn.rec{background:#b3261e;color:#fff}
 .adjrow{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px}
 .adjrow .btn{flex:0 0 auto}
@@ -157,8 +183,8 @@ th{color:var(--muted);font-weight:700}
 
     <section class="card">
       <h2><span class="step">3</span>即時相機量測</h2>
-      <p class="muted" style="margin:0 0 10px">開啟相機後先拖曳畫面上的黃色標線，對齊地上標記（錐筒／膠帶線），按「確認標線」鎖定；再按「開始量測」，就定位判定通過後語音「請開始」。量測過程自動錄影（相機＋骨架＋標線＋數據），結束後可下載。</p>
-      <button class="btn" id="camBtn" onclick="startCamera()" style="width:100%">開啟相機（全螢幕）</button>
+      <p class="muted" style="margin:0 0 10px"><b>手機請橫放使用</b>——即時相機以橫向操作，拍攝距離才夠涵蓋整段測驗區。開啟相機後先拖曳畫面上的黃色標線，對齊地上標記（錐筒／膠帶線），按「確認標線」鎖定；再按「開始量測」，就定位判定通過後語音「請開始」。橫向時按鍵與說明會跟著橫向排列；若直向開啟，畫面會提示轉向、不能開始量測。量測過程自動錄影（相機＋骨架＋標線＋數據），結束後可下載。</p>
+      <button class="btn" id="camBtn" onclick="startCamera()" style="width:100%">開啟相機（橫向全螢幕）</button>
       <div id="liveNotice" class="notice warn hidden"></div>
     </section>
 
@@ -201,7 +227,7 @@ th{color:var(--muted);font-weight:700}
     </section>
   </div>
 
-  <p class="foot">Hank Motion Lab・SPEED・RTMPose／RTMDet © OpenMMLab（Apache-2.0）・ONNX Runtime Web（MIT）・SPEED 2026.12.31 浮水印前置版（FLY10／505／Shuffle）<br>
+  <p class="foot">Hank Motion Lab・SPEED・RTMPose／RTMDet © OpenMMLab（Apache-2.0）・ONNX Runtime Web（MIT）・SPEED 2026.12.31 橫向相機版（FLY10／505／Shuffle）<br>
     <span class="qr-row">
       <span class="line-qr-wrap">
         <span class="line-qr" data-line-qr role="img" aria-label="LINE 官方 @oos1684u QR Code"></span>
@@ -220,6 +246,13 @@ th{color:var(--muted);font-weight:700}
   <div class="hud" id="hudPos"></div>
   <div class="hud" id="hudStat"></div>
   <div class="hud hidden" id="hudMsg"></div>
+  <div id="rotatePrompt" role="alert">
+    <div class="rotate-card">
+      <div class="rotate-phone" aria-hidden="true"></div>
+      <p class="rotate-title">請將手機橫放</p>
+      <p>即時相機以橫向操作，拍攝距離才夠涵蓋整段測驗區。<br>轉成橫向後，按鍵與說明會跟著橫向排列，自動進入標線畫面。</p>
+    </div>
+  </div>
   <div id="liveBar">
     <button class="btn alt" id="lineBtn" onclick="toggleLines()">確認標線</button>
     <button class="btn" id="startBtn" onclick="onStartBtn()">開始量測</button>
@@ -1083,6 +1116,7 @@ function lineRoles(){
   return [{x:first,label:labels[0],role:"start"},{x:second,label:labels[1],role:"end"}];
 }
 function toggleLines(){
+  if(!isLandscapeView())return;
   linesConfirmed=!linesConfirmed;
   updateLineBtn();
   hudFlash(linesConfirmed?"標線已鎖定":"拖曳黃線對齊地上標記");
@@ -1101,6 +1135,51 @@ function hudFlash(msg,holdMs){
   if(live._flashT)clearTimeout(live._flashT);
   if(holdMs!==0)live._flashT=setTimeout(function(){el.classList.add("hidden");},holdMs||2600);
 }
+/* ===== 橫向操作：手機橫放，按鍵／說明跟著橫向版面 =====
+   支援的裝置（Android Chrome 等）開啟相機時進全螢幕並鎖定橫向；
+   不支援鎖定的裝置（iPhone Safari 等）靠直向提示引導手動轉向，版面以 CSS 橫向規則調整。 */
+function isLandscapeView(){return window.innerWidth>window.innerHeight;}
+var wasPortrait=false;
+function updateOrientationUI(){
+  var ov=$("liveOverlay");if(!ov)return;
+  var land=isLandscapeView();
+  ov.classList.toggle("portrait",!land);
+  ov.classList.toggle("landscape",land);
+  var lb=$("lineBtn"),sb=$("startBtn");
+  if(lb)lb.disabled=!land;
+  /* 量測進行中轉直向時「停止量測」仍可按；只有要開始新量測時才擋 */
+  if(sb)sb.disabled=!land&&(live.phase==="idle"||live.phase==="done");
+  if(live.running&&live.lastPts)drawOverlay(live.lastPts);
+  if(wasPortrait&&land&&live.running&&live.phase==="idle")
+    hudFlash(linesConfirmed?"標線已鎖定，按「開始量測」":"先拖曳黃線對齊地上標記，再按「確認標線」",4200);
+  wasPortrait=!land;
+}
+window.addEventListener("resize",updateOrientationUI);
+window.addEventListener("orientationchange",function(){setTimeout(updateOrientationUI,60);});
+function lockLandscape(){
+  var ov=$("liveOverlay");
+  function tryLock(){
+    try{
+      if(screen.orientation&&screen.orientation.lock)
+        screen.orientation.lock("landscape").catch(function(){});
+    }catch(e){}
+  }
+  try{
+    if(ov.requestFullscreen&&!document.fullscreenElement){
+      var p;
+      try{p=ov.requestFullscreen({navigationUI:"hide"});}
+      catch(e){p=ov.requestFullscreen();}
+      if(p&&p.then)p.then(tryLock).catch(tryLock);else tryLock();
+    }else tryLock();
+  }catch(e){tryLock();}
+}
+function unlockLandscape(){
+  try{if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock();}catch(e){}
+  try{
+    if(document.fullscreenElement===$("liveOverlay")&&document.exitFullscreen)
+      document.exitFullscreen().catch(function(){});
+  }catch(e){}
+}
 function startCamera(){
   if(live.running)return;
   if(!sessions){
@@ -1113,19 +1192,25 @@ function startCamera(){
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
     showLiveNotice("此瀏覽器不支援相機，請用手機 Chrome／Safari 開啟。");return;
   }
+  /* 先進全螢幕鎖橫向（需在點擊當下），再開相機；直向時提示轉向、擋標線與開始 */
+  $("liveOverlay").classList.add("on");
+  updateOrientationUI();
+  lockLandscape();
+  hudFlash("相機開啟中…請將手機橫放",0);
   navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},
-    width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:60}},audio:false})
+    width:{ideal:1920},height:{ideal:1080},aspectRatio:{ideal:16/9},frameRate:{ideal:60}},audio:false})
   .then(function(stream){
     live.stream=stream;live.running=true;live.gen++;
     live.phase="idle";live.samples=[];live.events={};live.spokenReady=false;
     resetTracking();
     var v=$("liveVideo");v.srcObject=stream;
-    $("liveOverlay").classList.add("on");
-    updateLineBtn();updateStartBtn();
+    updateLineBtn();updateStartBtn();updateOrientationUI();
     hudFlash(linesConfirmed?"標線已鎖定，按「開始量測」":"先拖曳黃線對齊地上標記，再按「確認標線」",4200);
     countCamFps(live.gen);
     liveLoop(live.gen);
   }).catch(function(err){
+    $("liveOverlay").classList.remove("on");
+    unlockLandscape();
     showLiveNotice("相機開啟失敗："+errText(err)+"（請允許相機權限，並確認使用 HTTPS 連結）");
   });
 }
@@ -1137,6 +1222,7 @@ function stopCamera(){
   if(live.stream){live.stream.getTracks().forEach(function(t){t.stop();});live.stream=null;}
   $("liveVideo").srcObject=null;
   $("liveOverlay").classList.remove("on");
+  unlockLandscape();
   live.phase="idle";
 }
 function countCamFps(gen){
@@ -1216,18 +1302,18 @@ function renderHudPos(pos){
   var el=$("hudPos");
   function mark(ok){return ok?'<span class="ok">✓</span>':'<span class="no">✗</span>';}
   var h="<b>"+testById(curTest).name+"</b><br>";
-  h+=mark(linesConfirmed)+" ①標線"+(linesConfirmed?"已鎖定":"未確認（拖曳黃線對齊地上標記）")+"<br>";
+  h+=mark(linesConfirmed)+" ①標線"+(linesConfirmed?"已鎖定":"未確認（拖曳黃線）")+"<br>";
   if(pos.needStable){
     h+=mark(pos.person&&!pos.missing.length)+" ②必要關節入鏡"+(pos.person?(pos.missing.length?"（缺："+pos.missing.join("、")+"）":"（肩髖膝踝）"):"（未偵測到人）")+"<br>";
-    h+=mark(pos.person&&pos.confMin>=0.3)+" ③信心 平均 "+Math.round(pos.confAvg*100)+"%・最低 "+Math.round(pos.confMin*100)+"%（需 ≥30%）<br>";
-    h+=mark(pos.stable)+" ④穩定"+(pos.stable?"（已站穩）":"（起始姿勢保持不動）")+"<br>";
+    h+=mark(pos.person&&pos.confMin>=0.3)+" ③信心 平均 "+Math.round(pos.confAvg*100)+"%・最低 "+Math.round(pos.confMin*100)+"%（≥30%）<br>";
+    h+=mark(pos.stable)+" ④穩定"+(pos.stable?"（已站穩）":"（保持不動）")+"<br>";
   }else{
-    h+=mark(pos.person)+" ②骨架"+(pos.person?"已偵測到人，信心平均 "+Math.round(pos.confAvg*100)+"%":"等待受測者入鏡（飛行通過即可）")+"<br>";
+    h+=mark(pos.person)+" ②骨架"+(pos.person?"已偵測到人，信心平均 "+Math.round(pos.confAvg*100)+"%":"等待受測者入鏡（飛行通過）")+"<br>";
   }
   if(pos.ready)h+='<span class="ready">✓ 已就定位</span>';
   else h+="卡在："+pos.blockers[0];
   el.innerHTML=h;
-  $("hudStat").innerHTML=(live.camFps?"相機 "+live.camFps+" fps<br>":"")
+  $("hudStat").innerHTML=(live.camFps?"相機 "+live.camFps+" fps・":"")
     +"推論 "+Math.round(live.infMs)+" ms/幀<br>"+phaseLabel();
 }
 function phaseLabel(){
@@ -1237,12 +1323,14 @@ function phaseLabel(){
 function updateStartBtn(){
   var b=$("startBtn");
   b.textContent=(live.phase==="idle"||live.phase==="done")?"開始量測":"停止量測";
+  updateOrientationUI();
 }
 function onStartBtn(){
   if(live.phase==="idle"||live.phase==="done")startMeasure();
   else stopMeasure("已停止量測");
 }
 function startMeasure(){
+  if(!isLandscapeView())return;
   var pos=positioning(live.lastPts);
   if(!linesConfirmed){hudFlash("先拖曳黃線對齊地上標記，按「確認標線」再開始",3600);return;}
   live.samples=[];live.events={};live.spokenReady=false;live.result=null;
@@ -1507,9 +1595,11 @@ function drawScene(ctx,map,pts,forRecord){
     ctx.font="700 "+(forRecord?30:15)+"px 'Noto Sans TC',sans-serif";
     var w=ctx.measureText(label).width+18;
     var lx=Math.max(4,Math.min(map.cw-w-4,X(L.x)-w/2));
-    ctx.fillRect(lx,forRecord?64:54,w,forRecord?44:26);
+    /* 標籤靠地面標記、按鍵列上方，不被橫向左右上角的說明面板遮住 */
+    var ly=map.ch-(forRecord?176:122);
+    ctx.fillRect(lx,ly,w,forRecord?44:26);
     ctx.fillStyle="#fde047";ctx.textAlign="center";ctx.textBaseline="middle";
-    ctx.fillText(label,lx+w/2,(forRecord?64:54)+(forRecord?22:13));
+    ctx.fillText(label,lx+w/2,ly+(forRecord?22:13));
     /* 方向箭頭 */
     ctx.fillStyle="#fde047";
     var ay=map.ch-(forRecord?110:86),ax=X(L.x);
@@ -1572,7 +1662,7 @@ function drawOverlay(pts){
   window.addEventListener("load",function(){
     cv=$("liveCanvas");
     cv.addEventListener("pointerdown",function(e){
-      if(linesConfirmed||live.phase==="running")return;
+      if(!isLandscapeView()||linesConfirmed||live.phase==="running")return;
       var map=coverMap(),p=pos(e);
       dragIdx=-1;
       lineX[curTest].forEach(function(x,i){

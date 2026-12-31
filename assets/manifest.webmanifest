@@ -24,7 +24,7 @@
   ],
   "lang": "zh-Hant",
   "name": "Hank Motion Lab SPEED",
-  "orientation": "portrait",
+  "orientation": "any",
   "scope": "../",
   "short_name": "SPEED",
   "start_url": "../index.html",
